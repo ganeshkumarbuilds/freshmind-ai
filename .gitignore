@@ -1,0 +1,41 @@
+# Python environments, caches, and build outputs
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+*.whl
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Data, models, and generated reports
+/data/*/*
+!/data/*/.gitkeep
+/artifacts/*/*
+!/artifacts/*/.gitkeep
+/reports/figures/*
+!/reports/figures/.gitkeep
+mlruns/
+mlartifacts/
+
+# Notebook, testing, and frontend outputs
+.ipynb_checkpoints/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+node_modules/
+coverage/

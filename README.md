@@ -1,0 +1,133 @@
+# FreshMind AI
+
+**Intelligent Demand Forecasting and Inventory Optimization Platform for Perishable Retail**
+
+Grocery retailers observe how many units sell while an item is available. After it sells out, shoppers may still want it, but the sales record cannot capture those purchases. A forecast based on sales alone can reinforce shortages. Ordering too much creates a different cost when unsold food spoils.
+
+## Business objectives and proposed solution
+
+- **Estimate unmet demand.** Use availability signals to identify stockout periods and estimate the demand hidden during those periods.
+- **Forecast demand.** Compare forecasts against simple baselines using chronological evaluation that reflects how a retailer would use predictions.
+- **Guide ordering.** Translate demand forecasts into suggested inventory quantities and evaluate the trade-off between waste and lost sales.
+
+## Development status
+
+Phase 1 provides the installable Python package, local development environment, code quality configuration, and environment smoke tests. Phase 2 documents the requirements, architecture and evaluation protocol. Dataset ingestion, demand estimation, forecasting, inventory recommendations, services, and user interfaces are planned.
+
+The planned data source is [FreshRetailNet-50K on Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K). Phase 1 uses only small in-memory arrays and tables in the tests.
+
+## Documentation index
+
+| Design document | Question it answers |
+| --- | --- |
+| [Problem statement](docs/problem-statement.md) | What can sales tell us when an item sells out? |
+| [Product requirements](docs/product-requirements.md) | Who makes the decision, and how will each feature be accepted? |
+| [System architecture](docs/system-architecture.md) | How do offline jobs, the API, storage and the dashboard communicate? |
+| [Machine learning architecture](docs/ml-architecture.md) | How does an hourly stock signal inform tomorrow’s forecast and order quantity? |
+| [Data dictionary](docs/data-dictionary.md) | Which fields exist, what do their values mean, and when are they available? |
+| [Evaluation strategy](docs/evaluation-strategy.md) | How will the project test whether reconstruction helps? |
+| [Database design](docs/database-design.md) | Which records must be queryable, versioned and transactionally consistent? |
+| [Development roadmap](docs/development-roadmap.md) | What evidence completes each phase? |
+| [Architecture decisions](docs/architecture-decisions.md) | Which alternatives were considered, and what trade-offs follow? |
+
+## Technology stack
+
+| Stage | Tools |
+| --- | --- |
+| Phase 1 analysis environment | Python, NumPy, pandas, Matplotlib, seaborn, scikit-learn, JupyterLab, IPython kernel |
+| Phase 1 quality and packaging | setuptools, pip, pytest, pytest-cov, Ruff, Git |
+| Planned modeling | XGBoost, LightGBM, SHAP, and PyTorch if experiments justify it |
+| Planned delivery and operations | FastAPI, PostgreSQL, React, TypeScript, Tailwind CSS, MLflow, Docker, GitHub Actions |
+
+## Directory structure
+
+```text
+freshmind-ai/
+├── .github/workflows/     Future automation
+├── backend/               Future API
+├── frontend/              Future retail interface
+├── configs/               Project configuration files
+├── data/
+│   ├── raw/               Original source data
+│   ├── interim/           Intermediate transformations
+│   ├── processed/         Analysis-ready data
+│   └── external/          Supporting data
+├── docs/                  Project documentation
+├── notebooks/             Exploratory analysis
+├── reports/figures/       Generated charts
+├── artifacts/
+│   ├── models/            Trained model files
+│   └── experiments/       Experiment outputs
+├── scripts/               Project utilities
+├── src/freshmind/
+│   ├── __init__.py
+│   ├── data/
+│   ├── features/
+│   ├── models/
+│   ├── forecasting/
+│   ├── optimization/
+│   ├── evaluation/
+│   └── utils/
+├── tests/
+│   ├── unit/test_environment.py
+│   └── integration/
+├── .editorconfig
+├── .env.example
+├── .gitignore
+├── pyproject.toml
+├── requirements-dev.lock
+└── README.md
+```
+
+Each Python package directory contains an `__init__.py` marker. Other empty leaf directories contain a `.gitkeep` so Git can preserve the layout.
+
+## Local setup on Windows
+
+Run PowerShell from the project root. The development lock targets Windows x64 and Python 3.11. Use an installed Python 3.11 executable to create the virtual environment. For the standard per-user installation the command is:
+
+```powershell
+$python311 = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python311\python.exe'
+& $python311 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.lock
+.\.venv\Scripts\python.exe -m pip install --no-build-isolation --no-deps -e ".[dev]"
+```
+
+If Python lives elsewhere, set `$python311` to its executable path. Editable installation makes imports resolve to `src/freshmind`, so source edits take effect immediately. The lock pins the resolved development environment, including transitive dependencies and the build backend.
+
+Activate the environment in a PowerShell session that permits activation scripts:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python --version
+deactivate
+```
+
+The setup and checks use the environment's interpreter directly and also work when activation scripts are restricted. In VS Code, select `.venv\Scripts\python.exe` as the Python interpreter and notebook kernel.
+
+## Run the project checks
+
+```powershell
+.\.venv\Scripts\python.exe --version
+.\.venv\Scripts\python.exe -c "import sys; print(sys.executable); assert sys.prefix != sys.base_prefix"
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pip show freshmind-ai
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m pytest --cov --cov-report=term-missing
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m ruff format --check .
+git status --short --branch
+git check-ignore -v -- .venv/pyvenv.cfg data/raw/sample.csv artifacts/models/sample.bin
+git ls-files --cached --others --exclude-standard -- .env.example data/raw/.gitkeep
+```
+
+The smoke tests check package discovery, installed metadata, library imports, and known results from small NumPy and pandas calculations. The coverage configuration measures branches and statements in the package once implementation begins.
+
+## Configuration guide
+
+| File | Purpose |
+| --- | --- |
+| `pyproject.toml` | Tells setuptools where to find the package and pip which libraries it needs. The `dev` extra adds notebook and quality tools. Ruff, pytest discovery, and coverage settings live here too. |
+| `requirements-dev.lock` | Records exact package versions for repeating the tested Windows environment. |
+| `.editorconfig` | Keeps indentation, encoding, and line endings consistent across editors. |
+| `.gitignore` | Keeps machine-local files, secrets, datasets, and generated outputs out of source control while preserving the folder markers. |
+| `.env.example` | Reserves a documented place for local settings. Phase 1 runs without credentials or a local environment file. |
