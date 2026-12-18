@@ -1,6 +1,6 @@
 # Development roadmap
 
-Phases 1 and 2 are complete. Phases 3–18 are planned, with phase 10 conditional. Each row has a test and an exit condition so a single developer can stop at a reproducible checkpoint.
+Phases 1–3 are complete. The pinned release and the 100-series training sample passed the Phase 3 structural checks, with discount and within-hour caveats recorded in the [quality report](../reports/data-quality-report.md). Phases 4–18 are planned, with phase 10 conditional.
 
 | Phase and objective | Prerequisites | Deliverable | Test → completion criterion | Concepts to learn |
 | --- | --- | --- | --- | --- |

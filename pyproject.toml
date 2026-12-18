@@ -14,6 +14,8 @@ dependencies = [
     "matplotlib>=3.8,<4",
     "seaborn>=0.13,<0.14",
     "scikit-learn>=1.5,<2",
+    "pyarrow>=24,<25",
+    "psutil>=7,<8",
 ]
 
 [project.optional-dependencies]
@@ -45,7 +47,8 @@ indent-style = "space"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
-addopts = ["--strict-config", "--strict-markers", "--import-mode=importlib"]
+markers = ["real_data: explicitly requested checks on the pinned local dataset"]
+addopts = ["--strict-config", "--strict-markers", "--import-mode=importlib", "-m", "not real_data"]
 
 [tool.coverage.run]
 branch = true

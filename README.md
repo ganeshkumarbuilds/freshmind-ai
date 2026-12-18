@@ -12,9 +12,21 @@ Grocery retailers observe how many units sell while an item is available. After 
 
 ## Development status
 
-Phase 1 provides the installable Python package, local development environment, code quality configuration, and environment smoke tests. Phase 2 documents the requirements, architecture and evaluation protocol. Dataset ingestion, demand estimation, forecasting, inventory recommendations, services, and user interfaces are planned.
+Phase 1 provides the Python package and development environment. Phase 2 documents the product and architecture. Phase 3 downloads and verifies the pinned dataset, audits all training rows, checks the evaluation split using keys only, and produces a reproducible training sample. Exploratory analysis, demand estimation, forecasting, ordering, services and user interfaces are planned.
 
-The planned data source is [FreshRetailNet-50K on Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K). Phase 1 uses only small in-memory arrays and tables in the tests.
+The measured training panel contains 4,500,000 rows across 50,000 store–product series. Evaluation is reserved for future chronological testing. [FreshRetailNet-50K on Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K) · [Full data quality report](reports/data-quality-report.md)
+
+## Reproduce Phase 3
+
+From the project root, use the existing environment after installing the locked dependencies as described below.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/download_data.py
+.\.venv\Scripts\python.exe scripts/validate_data.py --batch-size 10000 --repeat-sample
+.\.venv\Scripts\python.exe -m pytest -m real_data tests/integration
+```
+
+The normal pytest command runs offline tests. Raw files, the compressed sample, and local JSON manifests stay under the ignored data directories. [Acquisition guide](docs/dataset-acquisition.md)
 
 ## Documentation index
 

@@ -30,6 +30,12 @@ Thumbs.db
 !/reports/figures/.gitkeep
 mlruns/
 mlartifacts/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.part
+.cache/
 
 # Notebook, testing, and frontend outputs
 .ipynb_checkpoints/
