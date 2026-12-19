@@ -1,0 +1,7 @@
+version = "1.0"
+[sample]
+directory = "sample-2024-05-08-0ebcae7cc9bc536c"
+manifest_sha256 = "7ae560c4eb3e90cdc316eff541ec7ac18b79e14e9f223063f96741575f6abc73"
+[development]
+directory = "development-2024-05-08-1933b5f01ed1a1e3"
+manifest_sha256 = "27494192979698d2fa44961dc6ecdc143d93d50c92c99e0a2283dedc061097b4"

@@ -1,5 +1,7 @@
 # FreshMind AI
 
+Phase 6 publishes next-day predictors, separate labels and eligibility metadata from verified daily observations. [Feature engineering guide](docs/feature-engineering.md) · [Measured feature report](reports/feature-engineering-report.md)
+
 **Intelligent Demand Forecasting and Inventory Optimization Platform for Perishable Retail**
 
 Grocery retailers observe how many units sell while an item is available. After it sells out, shoppers may still want it, but the sales record cannot capture those purchases. A forecast based on sales alone can reinforce shortages. Ordering too much creates a different cost when unsold food spoils.

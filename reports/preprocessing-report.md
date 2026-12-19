@@ -237,6 +237,3 @@ From PowerShell at the repository root with the existing `.venv`:
 .\.venv\Scripts\ruff.exe format --check .
 .\.venv\Scripts\python.exe -m pip check
 ```
-
-
-

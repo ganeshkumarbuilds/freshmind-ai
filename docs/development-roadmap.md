@@ -24,3 +24,7 @@ Phases 1–5 are complete when the verified [preprocessing report](../reports/pr
 | 18. Prepare portfolio documentation | 16–17 | Reproducible walkthrough, model/data cards, licensed examples and limitations | Replay documented workflow → every published metric links to a run and named target. | Scientific communication, evidence |
 
 The ML architecture lists methodological stages. Implementation deliberately builds the raw-history path in phases 6–8 before adding reconstruction. Phase 9 reruns the same feature builder and forecasting comparisons with fold-local recovered history. Use validation for every iteration, including optional deep learning. Preserve the final block through policy selection and integration. [Evaluation strategy](evaluation-strategy.md)
+
+## Phase 6 implementation
+
+The raw-history feature pipeline and unlabeled next-day inference demonstration are available in the [feature engineering guide](feature-engineering.md). The [execution report](../reports/feature-engineering-report.md) records development-prefix support and artifact lineage.

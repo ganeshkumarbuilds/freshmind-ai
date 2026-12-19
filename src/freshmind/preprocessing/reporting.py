@@ -136,6 +136,6 @@ This report includes only the approved development prefix and/or the 100-series 
         marker = "\n## Phase 5.1 quality hardening\n"
         marker_index = existing.find(marker)
         if marker_index >= 0:
-            report = report.rstrip() + existing[marker_index:] + "\n"
+            report = report.rstrip() + existing[marker_index:].rstrip() + "\n"
     target.write_text(report, encoding="utf-8")
     return target

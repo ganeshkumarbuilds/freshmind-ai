@@ -128,3 +128,6 @@ def test_report_regeneration_preserves_quality_hardening_notes(tmp_path):
     assert "## Phase 5.1 quality hardening\n\nMeasured checks." in target.read_text(
         encoding="utf-8"
     )
+    previous = target.read_bytes()
+    write_report(tmp_path)
+    assert target.read_bytes() == previous
