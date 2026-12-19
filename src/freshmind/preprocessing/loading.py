@@ -5,6 +5,7 @@ from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
+import pyarrow.dataset as ds
 import pyarrow.parquet as pq
 
 from freshmind.data.acquisition import settings, sha256
@@ -39,7 +40,13 @@ def _check_file(path: Path, expected: dict) -> dict:
         }
 
 
-def verify_inputs(root: Path, scope: str, seed: int = 42) -> dict:
+def verify_inputs(
+    root: Path,
+    scope: str,
+    seed: int = 42,
+    *,
+    membership_cutoff: str | None = None,
+) -> dict:
     """Verify pinned training and sample provenance without opening evaluation data."""
     root = root.resolve()
     config = settings(root / "configs" / "dataset.toml")
@@ -102,34 +109,51 @@ def verify_inputs(root: Path, scope: str, seed: int = 42) -> dict:
     }
     sample_path = interim_dir / SAMPLE_FILE
     sample = _check_file(sample_path, sample_spec)
+    membership_end = TRAIN_END if membership_cutoff is None else membership_cutoff
+    try:
+        membership_end_date = date.fromisoformat(membership_end)
+    except ValueError as exc:
+        raise ValueError("Invalid sample membership cutoff") from exc
+    if (
+        not date.fromisoformat(START)
+        <= membership_end_date
+        <= date.fromisoformat(TRAIN_END)
+    ):
+        raise ValueError("Sample membership cutoff is outside the training prefix")
+
     counts = Counter()
     expected_series = {tuple(pair) for pair in membership["series"]}
     observed_dates: dict[tuple[int, int], set[str]] = {
         pair: set() for pair in expected_series
     }
-    with pq.ParquetFile(sample_path) as parquet:
-        for batch in parquet.iter_batches(
-            batch_size=10000, columns=KEYS, use_threads=False
+    dataset = ds.dataset(sample_path, format="parquet")
+    for batch in dataset.to_batches(
+        batch_size=10000,
+        columns=KEYS,
+        filter=ds.field("dt") <= membership_end,
+        use_threads=False,
+        batch_readahead=0,
+        fragment_readahead=1,
+    ):
+        for store, product, dt in zip(
+            batch["store_id"].to_pylist(),
+            batch["product_id"].to_pylist(),
+            batch["dt"].to_pylist(),
+            strict=True,
         ):
-            for store, product, dt in zip(
-                batch["store_id"].to_pylist(),
-                batch["product_id"].to_pylist(),
-                batch["dt"].to_pylist(),
-                strict=True,
-            ):
-                pair = (store, product)
-                if pair not in observed_dates or dt in observed_dates[pair]:
-                    raise ValueError("Sample membership contains an unexpected key")
-                observed_dates[pair].add(dt)
-                counts[pair] += 1
+            pair = (store, product)
+            if pair not in observed_dates or dt in observed_dates[pair]:
+                raise ValueError("Sample membership contains an unexpected key")
+            observed_dates[pair].add(dt)
+            counts[pair] += 1
     expected_dates = {
         (date.fromisoformat(START) + timedelta(days=offset)).isoformat()
-        for offset in range(90)
+        for offset in range((membership_end_date - date.fromisoformat(START)).days + 1)
     }
     if (
         set(observed_dates) != expected_series
         or any(days != expected_dates for days in observed_dates.values())
-        or any(count != 90 for count in counts.values())
+        or any(count != len(expected_dates) for count in counts.values())
     ):
         raise ValueError("Current sample does not contain 100 complete series")
 
@@ -143,6 +167,7 @@ def verify_inputs(root: Path, scope: str, seed: int = 42) -> dict:
         "train_sha256": train["sha256"],
         "sample_sha256": sample["sha256"],
         "sample_membership_fingerprint": sha256_membership(membership["series"]),
+        "membership_cutoff": membership_end,
         "sample_series": sorted(expected_series),
         "input": selected,
         "train_path": train_path,

@@ -1,6 +1,6 @@
 # Development roadmap
 
-Phases 1–5 are complete when the verified [preprocessing report](../reports/preprocessing-report.md) is available. The [quality report](../reports/data-quality-report.md) documents the validated release. The [EDA report](../reports/exploratory-data-analysis.md) covers the first 42 training dates. Phases 6–18 remain planned, with phase 10 conditional.
+Phases 1–7 have implementation and evidence. Phase 7's 100-series sample and 50,000-series development benchmark are both executed and independently reconciled through May 29. The [preprocessing report](../reports/preprocessing-report.md), [quality report](../reports/data-quality-report.md), [EDA report](../reports/exploratory-data-analysis.md), [feature report](../reports/feature-engineering-report.md), and [baseline evaluation report](../reports/baseline-evaluation-report.md) record measured scope and limitations. Phase 8 onward remains planned, with phase 10 conditional.
 
 | Phase and objective | Prerequisites | Deliverable | Test → completion criterion | Concepts to learn |
 | --- | --- | --- | --- | --- |
@@ -10,7 +10,7 @@ Phases 1–5 are complete when the verified [preprocessing report](../reports/pr
 | 4. Explore development history | 3 | Reproducible EDA of volumes, gaps, stocked windows and sparse groups | Reconcile plots to counts → eligible cohorts and denominator definitions documented. | Censoring, heterogeneity, seasonality |
 | 5. Preprocess | 4 | Versioned daily/hourly tables, local quarantine, manifest, report and compact notebook | Duplicate, gap and malformed-array fixtures; training-only sample and bounded-prefix reconciliation → repeatable output and reason codes. | Validation, missingness, idempotency |
 | 6. Engineer raw-history features | 5 | As-of lag/rolling/pooled feature builder | Perturb later dates → earlier features unchanged. | Time-aware joins, rolling windows |
-| 7. Establish baselines | 6, frozen folds | Raw-sales forecasts and timings | Hand-check persistence, weekly naive and moving average → matched validation report. | Baselines, rolling origins |
+| 7. Establish baselines | 6, frozen folds | Frozen persistence, seasonal-naive, MA7 and MA28 forecasts, post-issue scoring, checksummed manifests and matched metrics | Hand-checked formulas, causality tests, and independently reconciled sample and all-50,000-series development forecasts → measured report verified through May 29. | Baselines, rolling origins |
 | 8. Test advanced tabular models | 7 | CPU-bounded raw-history candidates and run manifests | Same folds and sample as baselines → recorded accuracy and resource trade-offs. | Regularization, tree ensembles, tracking |
 | 9. Estimate hidden demand and refit | 5–8 | Three recovery methods, masked scores, rebuilt features, A/B/C forecasts and calibrated distributions | Hide complete stocked windows, audit totals and forward-fold fitting → matched pretest comparison and frozen calibration protocol. | Missing-not-at-random labels, ablation, quantile calibration |
 | 10. Optionally test sequence models | 9, demonstrable validation gap and compute headroom | Small LSTM challenger or recorded skip rationale | Same inputs, folds and CPU budget → retain only with evidence from development dates. | Sequence modeling, opportunity cost |

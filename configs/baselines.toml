@@ -1,0 +1,40 @@
+version = "1"
+history_start = "2024-03-28"
+history_end = "2024-05-08"
+maximum_outcome_date = "2024-05-29"
+target = "observed_sales_window"
+selling_window = "[06:00, 22:00)"
+fold_starts = ["2024-05-09","2024-05-16","2024-05-23"]
+fold_ends = ["2024-05-15","2024-05-22","2024-05-29"]
+models = ["persistence","seasonal_naive","ma7","ma28"]
+features = ["sales_lag_1","sales_lag_7","sales_mean_7","sales_mean_28"]
+windows = [1,1,7,28]
+minimum_support = 1
+sample_seed = 42
+sample_series_count = 100
+development_series_count = 50000
+missing_day_policy = "exclude from available-case mean denominator"
+candidate_policy = "known in the initial history through 2024-05-08"
+scoring_eligibility = "finite available forecast and observed target label"
+primary_comparison = "pooled WAPE on the strict common-target intersection"
+selection = "lowest common-target WAPE; then lowest MAE; then configured model order"
+metric_policy = "pool additive error sums and denominators; undefined ratios are null with a reason"
+cohorts = ["all","stockout_0","stockout_1_15","stockout_16","zero_sales","nonzero_sales","weekday","weekend","product","historical_volume_tertile","support_full","support_partial","support_missing","primary","fallback","prior_stockout"]
+illustration = "lexicographically first frozen store-product"
+membership = "known by May 8, frozen across folds; every member times every validation day"
+scoring = "finite available forecast and observed label; primary comparison on strict common keys"
+metrics = "MAE, RMSE, WAPE percent, nonzero-only MAPE percent, mean forecast minus actual; undefined denominators are null"
+phase6_suffix = "9fbe511c90-e0be6aba4929"
+
+[fallback]
+persistence = ["latest_eligible", "unavailable"]
+seasonal_naive = ["persistence", "latest_eligible", "unavailable"]
+ma7 = ["persistence", "latest_eligible", "unavailable"]
+ma28 = ["persistence", "latest_eligible", "unavailable"]
+
+[model_definitions]
+persistence = "observed_sales_window at exact target_date minus 1 calendar day"
+seasonal_naive = "observed_sales_window at exact target_date minus 7 calendar days"
+ma7 = "available-case mean over exact calendar dates target_date minus 7 through target_date minus 1"
+ma28 = "available-case mean over exact calendar dates target_date minus 28 through target_date minus 1"
+

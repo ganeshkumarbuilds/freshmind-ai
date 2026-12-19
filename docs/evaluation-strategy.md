@@ -11,6 +11,33 @@ The experiment asks whether reconstructed history helps a planner tomorrow. Comp
 5. Choose model, cohort rules, cost grid, hyperparameters and promotion criteria on development dates. Fit the selected specification before the reserved calibration block, then calibrate and freeze for final evaluation. Test labels serve scoring only. Do not tune after examining final results.
 6. Track data and artifact hashes, seed, feature list, cutoffs, hardware, threads, memory, wall time and failed runs in a local manifest, later MLflow. Log paired differences by origin and store/category. Use date-block uncertainty estimates where enough blocks exist, otherwise publish the per-origin variation and limited support.
 
+### Phase 7 observed-sales baseline protocol
+
+The frozen Phase 7 comparison uses only `sales_lag_1`, `sales_lag_7`,
+`sales_mean_7`, and `sales_mean_28` from the Phase 6 raw-history allowlist.
+Persistence uses the exact previous date; seasonal naive uses the exact date
+seven days earlier; moving averages use available observations on the prior
+7 or 28 calendar dates. Missing days do not become zero. A missing primary
+value falls back to the exact previous-day observation, then the latest
+eligible observation, and is otherwise unavailable.
+
+The three seven-day folds run from May 9 through May 29, 2024. The candidate
+catalog is frozen through May 8. At each origin, predictions are emitted
+before target labels are revealed; a revealed observation may enter only the
+next origin. The primary metric comparison uses the strict common-target
+intersection and pools additive error sums. Sample membership is a
+retrospective subset, so its metrics are descriptive only. Full-development
+execution is gated by measured resources; absence of a full run must not be
+filled with extrapolated results. Detailed formulas, artifacts, tests, and
+reproduction commands are in the [statistical-baseline guide](statistical-baselines.md)
+and [measured report](../reports/baseline-evaluation-report.md).
+
+The 2024-05-30 onward calibration and publisher evaluation partitions remain
+outside the Phase 7 analysis boundary. Full-file hashing verifies provenance
+without making those later observations available to scoring. Tests that
+open `eval.parquet` or inspect complete 90-day sample outcomes are excluded
+while this boundary is in force.
+
 ## Four different questions
 
 | Task | Reference outcome | Comparison and interpretation |

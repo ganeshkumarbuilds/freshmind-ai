@@ -147,6 +147,19 @@ def test_verify_inputs_checks_full_training_provenance_and_sample_membership(
     )
 
 
+def test_verify_inputs_can_bound_membership_reads_to_authorized_cutoff(
+    verified_local_release,
+):
+    loading, root, *_ = verified_local_release
+
+    sample = loading.verify_inputs(root, "sample", membership_cutoff="2024-05-29")
+
+    assert sample["membership_cutoff"] == "2024-05-29"
+    assert len(sample["sample_series"]) == 100
+    with pytest.raises(ValueError, match="cutoff"):
+        loading.verify_inputs(root, "sample", membership_cutoff="not-a-date")
+
+
 def test_verify_inputs_rejects_bad_seed_scope_and_release(verified_local_release):
     loading, root, *_ = verified_local_release
 

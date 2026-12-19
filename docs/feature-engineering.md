@@ -50,3 +50,5 @@ The starting commit was `92c5529` with 117 passing offline tests. The first temp
 
 The final offline run passed 130 tests, with 96.03% statement, 87.98% branch and 94.21% combined coverage. The feature package covered every measured statement and branch. Synthetic runs independently changed source observations and repinned their checksums, verified stale and corrupted inputs, and injected publication failures. Two real-data tests reconcile both scopes with independently aggregated daily inputs and check historical key alignment across every published date. Older real-data tests that read raw data or an entire 90-day sample fall outside this phase's approved prefix.
 
+Phase 7 consumes only the verified May 8 inference features and extends observed training sales through May 29 using an explicit date projection. Its four forecasts are emitted before each target day's label is revealed. See the [statistical-baseline protocol](statistical-baselines.md) and [measured evaluation](../reports/baseline-evaluation-report.md); these do not change the Phase 6 feature artifact or claim demand reconstruction.
+

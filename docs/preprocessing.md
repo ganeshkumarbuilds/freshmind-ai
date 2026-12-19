@@ -171,12 +171,17 @@ From PowerShell at the repository root, using the existing environment:
 .\.venv\Scripts\python.exe scripts\preprocess_data.py --scope sample --cutoff 2024-05-08 --batch-size 10000
 .\.venv\Scripts\python.exe scripts\preprocess_data.py --scope development --cutoff 2024-05-08 --batch-size 10000
 .\.venv\Scripts\python.exe -m pytest --cov --cov-report=term-missing
-.\.venv\Scripts\python.exe -m pytest -m real_data tests\integration\test_dataset_pipeline.py::test_real_sample_membership_and_dates tests\integration\test_eda_pipeline.py tests\integration\test_preprocessing_real_data.py
+.\.venv\Scripts\python.exe -m pytest -m real_data tests\integration\test_eda_pipeline.py tests\integration\test_preprocessing_real_data.py
 .\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute notebooks\02_data_preprocessing.ipynb --inplace --ExecutePreprocessor.timeout=300
 .\.venv\Scripts\ruff.exe check .
 .\.venv\Scripts\ruff.exe format --check .
 .\.venv\Scripts\python.exe -m pip check
 ```
+
+The complete 90-day sample-membership integration test is intentionally
+omitted here while later training outcomes are reserved; it reads sample
+dates beyond the Phase 7 cutoff. The dataset split integration test also
+opens `eval.parquet` and must not be run during this phase.
 
 The CLI allows `--output-dir` only within
 `data/processed/freshretailnet-50k/`; its input paths are fixed by the verified

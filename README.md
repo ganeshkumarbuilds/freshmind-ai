@@ -14,7 +14,7 @@ Grocery retailers observe how many units sell while an item is available. After 
 
 ## Development status
 
-Phases 1–5 cover setup, architecture, dataset validation, training-only exploratory analysis, and deterministic data preprocessing. Forecasting and inventory recommendations are planned.
+Phases 1–7 cover the reproducible analysis environment, verified data acquisition, training-only exploration and preprocessing, as-of features, and leakage-controlled statistical baselines. Both the Phase 7 sample and all-50,000-series development benchmark were executed and independently reconciled through May 29. Model training, demand reconstruction, and inventory recommendations are still planned.
 
 ## Phase 4 exploration
 
@@ -39,6 +39,17 @@ Preprocessing preserves observed normalized sales, records stable quality warnin
 .\.venv\Scripts\python.exe scripts\preprocess_data.py --scope development --cutoff 2024-05-08 --batch-size 10000
 ```
 
+## Phase 7 statistical baselines
+
+Four frozen raw-sales baselines are replayed one day at a time on May 9–29, 2024. The sample benchmark verifies 100 series, 2,100 targets, 8,400 predictions; full development verifies 50,000 series, 1,050,000 targets, and 4,200,000 predictions. Both artifacts are checksummed and independently reconciled. The development run proceeded only after the measured memory and disk gate passed. No evaluation file or later outcomes are used. [Frozen design and reproduction](docs/statistical-baselines.md) · [Measured evaluation report](reports/baseline-evaluation-report.md) · [Executed notebook](notebooks/04_statistical_forecasting_baselines.ipynb)
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_baselines.py --scope sample --batch-size 8192
+.\.venv\Scripts\python.exe scripts\run_baselines.py --scope development --batch-size 8192
+.\.venv\Scripts\python.exe scripts\report_baselines.py data\processed\baselines-v1\sample-dd7815cc2cfa-42af28941b1b-a53d9c61bde0-7afaee18f3a7-a82aa51aefb4 --development data\processed\baselines-v1\development-dd7815cc2cfa-42af28941b1b-6706832db892-18de3f9f9c39-fc58cc5ccf2c
+.\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute notebooks\04_statistical_forecasting_baselines.ipynb --inplace --ExecutePreprocessor.timeout=300
+```
+
 ## Reproduce Phase 3
 
 From the project root, use the existing environment after installing the locked dependencies as described below.
@@ -46,10 +57,10 @@ From the project root, use the existing environment after installing the locked 
 ```powershell
 .\.venv\Scripts\python.exe scripts/download_data.py
 .\.venv\Scripts\python.exe scripts/validate_data.py --batch-size 10000 --repeat-sample
-.\.venv\Scripts\python.exe -m pytest -m real_data tests/integration
+.\.venv\Scripts\python.exe -m pytest -m real_data tests\integration\test_eda_pipeline.py tests\integration\test_preprocessing_real_data.py
 ```
 
-The normal pytest command runs offline tests. Raw files, the compressed sample, and local JSON manifests stay under the ignored data directories. [Acquisition guide](docs/dataset-acquisition.md)
+The normal pytest command runs offline tests. Do not run every real-data integration test while later outcomes are reserved: the dataset split test opens `eval.parquet`, and the complete-sample membership test reads beyond the Phase 7 cutoff. Raw files, the compressed sample, and local JSON manifests stay under ignored data directories. [Acquisition guide](docs/dataset-acquisition.md)
 
 ## Documentation index
 
@@ -61,6 +72,7 @@ The normal pytest command runs offline tests. Raw files, the compressed sample, 
 | [Machine learning architecture](docs/ml-architecture.md) | How does an hourly stock signal inform tomorrow’s forecast and order quantity? |
 | [Data dictionary](docs/data-dictionary.md) | Which fields exist, what do their values mean, and when are they available? |
 | [Evaluation strategy](docs/evaluation-strategy.md) | How will the project test whether reconstruction helps? |
+| [Statistical baselines](docs/statistical-baselines.md) | How are the raw-sales benchmarks replayed and compared without leakage? |
 | [Database design](docs/database-design.md) | Which records must be queryable, versioned and transactionally consistent? |
 | [Development roadmap](docs/development-roadmap.md) | What evidence completes each phase? |
 | [Architecture decisions](docs/architecture-decisions.md) | Which alternatives were considered, and what trade-offs follow? |
