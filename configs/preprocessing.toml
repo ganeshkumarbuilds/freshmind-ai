@@ -1,0 +1,31 @@
+version = "1.0"
+schema_version = "1.0"
+start = "2024-03-28"
+latest_development_cutoff = "2024-05-08"
+batch_size = 10000
+seed = 42
+output_root = "data/processed/freshretailnet-50k"
+
+[chronology]
+training_first_day = 1
+training_first_day_start = "2024-03-28"
+training_first_day_end = "2024-05-08"
+validation_1_start_day = 43
+validation_1_end_day = 49
+validation_1_start = "2024-05-09"
+validation_1_end = "2024-05-15"
+validation_2_start_day = 50
+validation_2_end_day = 56
+validation_2_start = "2024-05-16"
+validation_2_end = "2024-05-22"
+validation_3_start_day = 57
+validation_3_end_day = 63
+validation_3_start = "2024-05-23"
+validation_3_end = "2024-05-29"
+calibration_start_day = 64
+calibration_end_day = 70
+calibration_start = "2024-05-30"
+calibration_end = "2024-06-05"
+final_reserved_training_start_day = 71
+final_reserved_training_start = "2024-06-06"
+publisher_evaluation_reserved_start = "2024-06-26"

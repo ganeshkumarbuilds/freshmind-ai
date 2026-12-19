@@ -12,7 +12,7 @@ Grocery retailers observe how many units sell while an item is available. After 
 
 ## Development status
 
-Phases 1–4 cover setup, architecture, dataset validation and training-only exploratory analysis. Forecasting and inventory recommendations are planned.
+Phases 1–5 cover setup, architecture, dataset validation, training-only exploratory analysis, and deterministic data preprocessing. Forecasting and inventory recommendations are planned.
 
 ## Phase 4 exploration
 
@@ -27,6 +27,15 @@ Across 2.1 million store–product days from March 28 through May 8, 2024, stock
 ```
 
 The measured training panel contains 4,500,000 rows across 50,000 store–product series. Evaluation is reserved for future chronological testing. [FreshRetailNet-50K on Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K) · [Full data quality report](reports/data-quality-report.md)
+
+## Phase 5 preprocessing
+
+Preprocessing preserves observed normalized sales, records stable quality warnings, quarantines structurally invalid observations, and writes compact daily plus 16-hour selling-window Parquet outputs. The default cutoff remains 2024-05-08; no validation, calibration, or evaluation outcomes are opened. [Preprocessing policy and schema](docs/preprocessing.md) · [Measured run report](reports/preprocessing-report.md)
+
+```powershell
+.\.venv\Scripts\python.exe scripts\preprocess_data.py --scope sample --cutoff 2024-05-08 --batch-size 10000
+.\.venv\Scripts\python.exe scripts\preprocess_data.py --scope development --cutoff 2024-05-08 --batch-size 10000
+```
 
 ## Reproduce Phase 3
 
