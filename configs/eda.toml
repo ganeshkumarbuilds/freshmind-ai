@@ -1,0 +1,5 @@
+# First training prefix in the rolling-origin design. Seal day 43 onward.
+start = "2024-03-28"
+latest_cutoff = "2024-05-08"
+sample_seed = 42
+batch_size = 10000

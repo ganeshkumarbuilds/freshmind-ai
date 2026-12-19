@@ -1,6 +1,6 @@
 # Development roadmap
 
-Phases 1–3 are complete. The pinned release and the 100-series training sample passed the Phase 3 structural checks, with discount and within-hour caveats recorded in the [quality report](../reports/data-quality-report.md). Phases 4–18 are planned, with phase 10 conditional.
+Phases 1–4 are complete. The [quality report](../reports/data-quality-report.md) documents the validated release. The [EDA report](../reports/exploratory-data-analysis.md) covers the first 42 training dates. Phases 5–18 are planned, with phase 10 conditional.
 
 | Phase and objective | Prerequisites | Deliverable | Test → completion criterion | Concepts to learn |
 | --- | --- | --- | --- | --- |

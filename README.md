@@ -12,7 +12,19 @@ Grocery retailers observe how many units sell while an item is available. After 
 
 ## Development status
 
-Phase 1 provides the Python package and development environment. Phase 2 documents the product and architecture. Phase 3 downloads and verifies the pinned dataset, audits all training rows, checks the evaluation split using keys only, and produces a reproducible training sample. Exploratory analysis, demand estimation, forecasting, ordering, services and user interfaces are planned.
+Phases 1–4 cover setup, architecture, dataset validation and training-only exploratory analysis. Forecasting and inventory recommendations are planned.
+
+## Phase 4 exploration
+
+Across 2.1 million store–product days from March 28 through May 8, 2024, stockout flags covered 11.48% of early selling hours and 33.64% of late selling hours. Positive sales appeared in 206,403 flagged hours. The timing of depletion within each hour remains unknown. [Executed notebook](notebooks/01_exploratory_data_analysis.ipynb) · [Analytical report](reports/exploratory-data-analysis.md) · [Business findings](reports/business-insights.md)
+
+![Flagged selling hours by weekday](reports/figures/eda/10_hourly_stockouts.png)
+
+```powershell
+.\.venv\Scripts\python.exe scripts/run_eda.py --scope sample --no-figures
+.\.venv\Scripts\python.exe scripts/run_eda.py --scope development --cutoff 2024-05-08 --batch-size 10000 --figures
+.\.venv\Scripts\python.exe -m pytest -m real_data tests/integration/test_eda_pipeline.py
+```
 
 The measured training panel contains 4,500,000 rows across 50,000 store–product series. Evaluation is reserved for future chronological testing. [FreshRetailNet-50K on Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K) · [Full data quality report](reports/data-quality-report.md)
 
