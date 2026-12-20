@@ -1,0 +1,166 @@
+version = "1"
+dataset_revision = "01a4be637d72261d180f14a96c3c1aec8c0c1e1e"
+target = "observed_sales_window"
+selling_window = "[06:00, 22:00)"
+history_start = "2024-03-28"
+history_end = "2024-05-08"
+maximum_outcome_date = "2024-05-29"
+inference_date = "2024-05-30"
+seed = 42
+primary_metric = "pooled_common_target_wape_percent"
+tie_breakers = ["mae", "absolute_bias", "candidate_order"]
+target_transform = "identity"
+prediction_clipping = "max(0, prediction)"
+training_row_policy = "all eligible rows; bounded deterministic date sampling for random forest only"
+tuning_transfer = "sample inner-window selections are frozen and transferred to full development"
+feature_set_a = [
+    "sales_lag_1",
+    "sales_lag_1_missing",
+    "sales_lag_7",
+    "sales_lag_7_missing",
+    "sales_lag_14",
+    "sales_lag_14_missing",
+    "sales_mean_7",
+    "sales_sd_7",
+    "sales_count_7",
+    "sales_missing_days_7",
+    "sales_mean_28",
+    "sales_sd_28",
+    "sales_count_28",
+    "sales_missing_days_28",
+    "month",
+    "day_of_month",
+    "weekday",
+    "weekend",
+]
+feature_set_b = [
+    "sales_lag_1",
+    "sales_lag_1_missing",
+    "sales_lag_7",
+    "sales_lag_7_missing",
+    "sales_lag_14",
+    "sales_lag_14_missing",
+    "sales_mean_7",
+    "sales_sd_7",
+    "sales_count_7",
+    "sales_missing_days_7",
+    "stockout_valid_days_7",
+    "stockout_missing_days_7",
+    "stockout_eligible_hours_7",
+    "stockout_fraction_7",
+    "unflagged_day_fraction_7",
+    "sales_mean_28",
+    "sales_sd_28",
+    "sales_count_28",
+    "sales_missing_days_28",
+    "stockout_valid_days_28",
+    "stockout_missing_days_28",
+    "stockout_eligible_hours_28",
+    "stockout_fraction_28",
+    "unflagged_day_fraction_28",
+    "stockout_hours_lag_1",
+    "stockout_fraction_lag_1",
+    "discount_lag_1",
+    "discount_lag_1_missing",
+    "discount_mean_7",
+    "activity_flag_lag_1",
+    "activity_flag_lag_1_missing",
+    "activity_flag_mean_7",
+    "holiday_flag_lag_1",
+    "holiday_flag_lag_1_missing",
+    "holiday_flag_mean_7",
+    "precpt_lag_1",
+    "precpt_lag_1_missing",
+    "precpt_mean_7",
+    "avg_temperature_lag_1",
+    "avg_temperature_lag_1_missing",
+    "avg_temperature_mean_7",
+    "avg_humidity_lag_1",
+    "avg_humidity_lag_1_missing",
+    "avg_humidity_mean_7",
+    "avg_wind_level_lag_1",
+    "avg_wind_level_lag_1_missing",
+    "avg_wind_level_mean_7",
+    "store_mean_7",
+    "store_count_7",
+    "product_mean_7",
+    "product_count_7",
+    "category_mean_7",
+    "category_count_7",
+    "month",
+    "day_of_month",
+    "weekday",
+    "weekend",
+]
+optional_models = ["xgboost", "lightgbm"]
+
+[resource_limits]
+minimum_available_memory_bytes = 2500000000
+minimum_free_disk_bytes = 3000000000
+maximum_process_memory_bytes = 2500000000
+maximum_random_forest_training_rows = 250000
+thread_count = 1
+source_batch_size = 8192
+
+[preprocessing]
+linear = ["median_imputation", "standard_scaling"]
+random_forest = ["fold_local_median_imputation"]
+hist_gradient_boosting = ["native_missing_values"]
+preserve_empty_columns = true
+fit_scope = "eligible training rows only"
+predictor_dtype = "float32"
+
+[models.linear_regression]
+selection = "fixed"
+fit_intercept = true
+positive = false
+
+[models.ridge]
+alphas = [0.1, 1.0, 10.0]
+
+[models.random_forest]
+n_estimators = 50
+min_samples_leaf = 20
+max_features = 0.5
+max_samples = 0.7
+bootstrap = true
+n_jobs = 1
+max_depth_candidates = [12, 16]
+
+[models.hist_gradient_boosting]
+learning_rate = 0.1
+min_samples_leaf = 50
+l2_regularization = 1.0
+max_bins = 63
+early_stopping = false
+n_iter_leaf_candidates = [[100, 15], [200, 31]]
+
+[[folds]]
+number = 1
+training_cutoff = "2024-05-08"
+validation_start = "2024-05-09"
+validation_end = "2024-05-15"
+inner_training_start = "2024-03-29"
+inner_training_end = "2024-05-01"
+inner_validation_start = "2024-05-02"
+inner_validation_end = "2024-05-08"
+
+[[folds]]
+number = 2
+training_cutoff = "2024-05-15"
+validation_start = "2024-05-16"
+validation_end = "2024-05-22"
+inner_training_start = "2024-03-29"
+inner_training_end = "2024-05-08"
+inner_validation_start = "2024-05-09"
+inner_validation_end = "2024-05-15"
+
+[[folds]]
+number = 3
+training_cutoff = "2024-05-22"
+validation_start = "2024-05-23"
+validation_end = "2024-05-29"
+inner_training_start = "2024-03-29"
+inner_training_end = "2024-05-15"
+inner_validation_start = "2024-05-16"
+inner_validation_end = "2024-05-22"

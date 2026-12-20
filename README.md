@@ -14,7 +14,7 @@ Grocery retailers observe how many units sell while an item is available. After 
 
 ## Development status
 
-Phases 1–7 cover the reproducible analysis environment, verified data acquisition, training-only exploration and preprocessing, as-of features, and leakage-controlled statistical baselines. Both the Phase 7 sample and all-50,000-series development benchmark were executed and independently reconciled through May 29. Model training, demand reconstruction, and inventory recommendations are still planned.
+Phases 1–7 cover the reproducible analysis environment, verified data acquisition, training-only exploration and preprocessing, as-of features, and leakage-controlled statistical baselines. Phase 8 is **COMPLETE WITH DOCUMENTED RESOURCE LIMITATIONS**. Its verified 50,000-series validation benchmark includes five full-population model/feature combinations and separately labeled training-subsample results. The accepted Group A+ HGB alternative uses deterministic complete-day subsampling within the frozen memory ceiling. The individual model-factory and orchestration coverage limitations are accepted; all aggregate coverage gates passed. Evaluation data remains sealed; demand reconstruction and inventory recommendations are still planned. [Consolidated Phase 8 report](reports/phase-8-final-report.md)
 
 ## Phase 4 exploration
 
@@ -50,6 +50,17 @@ Four frozen raw-sales baselines are replayed one day at a time on May 9–29, 20
 .\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute notebooks\04_statistical_forecasting_baselines.ipynb --inplace --ExecutePreprocessor.timeout=300
 ```
 
+## Phase 8 supervised forecasting
+
+The selected champion is full-population Ridge Regression, Group A, alpha 10.0, with 35.4420% validation WAPE, 3.90% relative improvement over MA7, and 100% forecast coverage. The final local champion bundle is `data/processed/ml-full-population/development-causal-replay-v1-cf5bd6e68f94/fold-0-A-ridge/model.joblib`. Its verified metadata and fitted estimator establish 3,100,000 eligible observations from March 29 through May 29, 2024. Final inference covers all eight model/feature combinations and 400,000 unlabeled May 30 forecasts. The final bundle is under `fold-0-A-ridge`; the three numbered fold bundles are validation checkpoints.
+
+The sample experiment compares the exact Phase 6 Group A and Group A+ predictor sets (configuration IDs A and B) across three chronological folds, with sample-only inner-window tuning. It forecasts observed fulfilled sales and produces unlabeled May 30 inference. The optimized sample artifact reproduced all validation predictions and selected hyperparameters. Production fitting uses supervised workers and model-specific memory projections, with separately identified deterministic training-day subsampling when needed. [Frozen policy and boundaries](docs/supervised-forecasting.md) · [Measured report](reports/supervised-forecasting-report.md) · [Executed notebook](notebooks/05_machine_learning_forecasting.ipynb)
+
+```powershell
+.\.venv\Scripts\python.exe scripts\train_ml_models.py --scope sample
+.\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute notebooks\05_machine_learning_forecasting.ipynb --inplace --ExecutePreprocessor.timeout=300
+```
+
 ## Reproduce Phase 3
 
 From the project root, use the existing environment after installing the locked dependencies as described below.
@@ -73,6 +84,7 @@ The normal pytest command runs offline tests. Do not run every real-data integra
 | [Data dictionary](docs/data-dictionary.md) | Which fields exist, what do their values mean, and when are they available? |
 | [Evaluation strategy](docs/evaluation-strategy.md) | How will the project test whether reconstruction helps? |
 | [Statistical baselines](docs/statistical-baselines.md) | How are the raw-sales benchmarks replayed and compared without leakage? |
+| [Supervised forecasting](docs/supervised-forecasting.md) | How does Phase 8 compare registered feature groups under chronological validation? |
 | [Database design](docs/database-design.md) | Which records must be queryable, versioned and transactionally consistent? |
 | [Development roadmap](docs/development-roadmap.md) | What evidence completes each phase? |
 | [Architecture decisions](docs/architecture-decisions.md) | Which alternatives were considered, and what trade-offs follow? |
