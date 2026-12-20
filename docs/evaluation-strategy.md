@@ -75,6 +75,8 @@ Keep zero-demand rows for absolute, squared and quantile losses. Return undefine
 
 A→B tests the combined effect of changing historical targets and demand-derived features. B→C tests added context. Hold model family, tuning budget, split dates, forecast keys, cold-start policy and calibration protocol constant. Use the same independent stocked reference for all three. Report coverage lost to any missing predictors separately. Break errors down by volume, weekday, store/category, promotion, history length and prior stockout exposure.
 
+The executed Phase 9 comparison fixes Ridge alpha at 10.0 and uses 1,050,000 matched targets per experiment. It reports fulfilled-sales scoring and the 625,549 fully unflagged-day proxy targets separately. A is the verified Phase 8 champion; B and C reconstruct both historical demand features and the fitted label. The method is selected on May 2–8 synthetic censoring before outer evaluation. The empirical reconstruction ranges are sensitivity scenarios, with formal calibration deferred. See [Phase 9 results](../reports/phase-9-final-report.md).
+
 ## Simulated inventory scorecard
 
 For each policy and period let supplied stock `S = usable + timely incoming + order` and scenario demand `D`. Score excess `E = max(S−D,0)`, unmet demand `U = max(D−S,0)` and cost `Co × E + Cu × U`. Report holding/overage and shortage components separately. Cycle service level is the fraction of periods with `U=0`. Fill rate is `1−ΣU/ΣD`, undefined at zero total demand. Distinguish policy targets from realized simulated service.

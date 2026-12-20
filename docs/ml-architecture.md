@@ -61,6 +61,8 @@ Use the same expand/transform code offline and in batch scoring. Fit scaling, en
 
 Use lag fallbacks consistently across variants. Record fallback fraction alongside errors. Advance a candidate only if paired validation, calibration and resource use support its intended decision. Deep learning has no assumed advantage.
 
+Phase 9 implements causal hourly reconstruction with a bounded historical ring, daily aggregation, reconstructed-history feature replay and supervised Ridge fits. Versioned artifacts record hashes, cutoffs, support and fallback codes. The verified Phase 8 observed-sales reference and demand-aware candidates remain separately available. See [reconstruction implementation](demand-reconstruction.md).
+
 ## One-period inventory policy
 
 Let `D` be next-day selling-window demand with forecast distribution `F`. Let `Cu > 0` be a marginal understock penalty and `Co > 0` a marginal overstock cost per normalized unit. With linear losses and a single decision before demand, the newsvendor target minimizes expected `Cu × max(D − S, 0) + Co × max(S − D, 0)`. Choose the lowest target stock `S` whose cumulative probability reaches `Cu / (Cu + Co)`. For an explicit cycle service target `p`, use `S = F⁻¹(p)` and record service-policy mode. The achieved fill rate is a separate quantity-weighted measure.

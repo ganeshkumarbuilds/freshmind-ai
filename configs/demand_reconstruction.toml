@@ -1,0 +1,16 @@
+version = "1.0"
+dataset_revision = "01a4be637d72261d180f14a96c3c1aec8c0c1e1e"
+start = "2024-03-28"
+cutoff = "2024-05-29"
+inference_date = "2024-05-30"
+inner_start = "2024-05-02"
+inner_end = "2024-05-08"
+seed = 42
+lookback_days = 28
+minimum_support = 3
+batch_size = 4096
+alpha = 10.0
+methods = ["median", "hierarchical", "contextual"]
+selection = "lowest pooled synthetic masked WAPE then MAE then configured method order"
+max_tree_rss = 2500000000
+minimum_available_ram = 2500000000
