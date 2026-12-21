@@ -19,6 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+deep-learning = ["torch==2.7.1"]
 dev = [
     "jupyterlab>=4.2,<5",
     "ipykernel>=6.29,<8",

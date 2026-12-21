@@ -1,0 +1,15 @@
+version = "1.0"
+lookback = 28
+hidden = 16
+batch_size = 512
+epochs = 2
+seed = 42
+learning_rate = 0.001
+gradient_clip = 1.0
+threads = 1
+training_budget_seconds = 7200
+max_rss = 2500000000
+minimum_available = 2500000000
+inner_cutoff = 34
+minimum_relative_improvement = 1.0
+max_bias_deterioration = 0.02

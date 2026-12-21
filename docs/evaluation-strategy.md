@@ -77,6 +77,8 @@ A→B tests the combined effect of changing historical targets and demand-derive
 
 The executed Phase 9 comparison fixes Ridge alpha at 10.0 and uses 1,050,000 matched targets per experiment. It reports fulfilled-sales scoring and the 625,549 fully unflagged-day proxy targets separately. A is the verified Phase 8 champion; B and C reconstruct both historical demand features and the fitted label. The method is selected on May 2–8 synthetic censoring before outer evaluation. The empirical reconstruction ranges are sensitivity scenarios, with formal calibration deferred. See [Phase 9 results](../reports/phase-9-final-report.md).
 
+Phase 10 adds DL-A and DL-B with identical frozen membership, dates, architecture and training policy. Both use full-population fitting and the same chronological matched scoring protocol. DL-A improves observed-sales WAPE relative to A but exceeds the prespecified absolute bias tolerance. DL-B improves the fully unflagged proxy WAPE by 5.7734% relative to B with lower proxy RMSE and absolute bias, and is the provisional demand-aware candidate. The selection is development evidence on a proxy; no reserved calibration or evaluation outcomes were used. See [Phase 10 results](../reports/phase-10-final-report.md).
+
 ## Simulated inventory scorecard
 
 For each policy and period let supplied stock `S = usable + timely incoming + order` and scenario demand `D`. Score excess `E = max(S−D,0)`, unmet demand `U = max(D−S,0)` and cost `Co × E + Cu × U`. Report holding/overage and shortage components separately. Cycle service level is the fraction of periods with `U=0`. Fill rate is `1−ΣU/ΣD`, undefined at zero total demand. Distinguish policy targets from realized simulated service.

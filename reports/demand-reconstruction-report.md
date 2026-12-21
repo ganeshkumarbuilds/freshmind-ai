@@ -1,4 +1,4 @@
-﻿# Demand reconstruction results
+# Demand reconstruction results
 
 Selected method: median. All quantities are normalized units. Estimates are latent-demand scenarios.
 
@@ -39,4 +39,3 @@ Reconstruction artifact: `data/processed/reconstruction-v1/development-2f3e5fabb
 Evaluation artifact: `data/processed/reconstruction-v1/forecast-development-features-development-2f3e5fabb1-94e951c371/evaluation`.
 
 Fully unflagged sales are an imperfect demand proxy. The development folds have been examined previously. Historical quantile scenarios are empirical sensitivity ranges. True lost demand remains unobserved.
-

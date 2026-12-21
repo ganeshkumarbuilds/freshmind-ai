@@ -63,6 +63,8 @@ Use lag fallbacks consistently across variants. Record fallback fraction alongsi
 
 Phase 9 implements causal hourly reconstruction with a bounded historical ring, daily aggregation, reconstructed-history feature replay and supervised Ridge fits. Versioned artifacts record hashes, cutoffs, support and fallback codes. The verified Phase 8 observed-sales reference and demand-aware candidates remain separately available. See [reconstruction implementation](demand-reconstruction.md).
 
+Phase 10 adds a CPU-only 1,457-parameter LSTM shared across store-product sequences, using a 28-day demand and availability mask with target-calendar features. Fold-local normalization and bounded batches retain all eligible training targets. Both neural experiments completed full-population fitting. DL-A is retained as an experimental challenger; Ridge A remains the observed-sales champion due to the bias gate. DL-B becomes the provisional demand-aware candidate. State dictionaries and checksum manifests preserve all fitted artifacts. See [neural forecasting implementation](deep-learning-forecasting.md).
+
 ## One-period inventory policy
 
 Let `D` be next-day selling-window demand with forecast distribution `F`. Let `Cu > 0` be a marginal understock penalty and `Co > 0` a marginal overstock cost per normalized unit. With linear losses and a single decision before demand, the newsvendor target minimizes expected `Cu × max(D − S, 0) + Co × max(S − D, 0)`. Choose the lowest target stock `S` whose cumulative probability reaches `Cu / (Cu + Co)`. For an explicit cycle service target `p`, use `S = F⁻¹(p)` and record service-policy mode. The achieved fill rate is a separate quantity-weighted measure.
