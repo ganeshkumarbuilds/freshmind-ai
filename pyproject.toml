@@ -20,6 +20,12 @@ dependencies = [
 
 [project.optional-dependencies]
 deep-learning = ["torch==2.7.1"]
+backend = [
+    "fastapi==0.115.12", "uvicorn==0.34.2", "sqlalchemy==2.0.41",
+    "alembic==1.16.1", "psycopg[binary]==3.2.9", "pydantic==2.11.5",
+    "pydantic-settings==2.9.1", "argon2-cffi>=23,<26", "PyJWT==2.10.1",
+    "httpx==0.28.1", "email-validator==2.2.0",
+]
 dev = [
     "jupyterlab>=4.2,<5",
     "ipykernel>=6.29,<8",
@@ -46,14 +52,14 @@ quote-style = "double"
 indent-style = "space"
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "backend/tests"]
 python_files = ["test_*.py"]
-markers = ["real_data: explicitly requested checks on the pinned local dataset"]
+markers = ["real_data: explicitly requested checks on the pinned local dataset", "postgres: disposable PostgreSQL integration tests"]
 addopts = ["--strict-config", "--strict-markers", "--import-mode=importlib", "-m", "not real_data"]
 
 [tool.coverage.run]
 branch = true
-source = ["freshmind"]
+source = ["freshmind", "backend.app"]
 
 [tool.coverage.report]
 show_missing = true

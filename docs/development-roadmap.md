@@ -6,7 +6,9 @@ Phase 10 is **COMPLETE**. Both resource-efficient LSTMs completed full-populatio
 
 Phase 11 is **COMPLETE**, with the authorized chronological calibration replay, five inventory policies and cost/supply sensitivities, 100,000 June 6 unlabeled forecast/recommendation records and passing aggregate quality gates. DL-B uncertainty-aware optimization is the provisional policy under the default simulated scenario. See the [Phase 11 final report](../reports/phase-11-final-report.md).
 
-Phase 12 is **COMPLETE**, with full-population explanation summaries, exact Ridge local effects, representative neural attribution caches, numerically reconciled planner explanations and passing aggregate quality gates. See the [Phase 12 final report](../reports/phase-12-final-report.md). Phase 13 remains planned.
+Phase 12 is **COMPLETE**, with full-population explanation summaries, exact Ridge local effects, representative neural attribution caches, numerically reconciled planner explanations and passing aggregate quality gates. See the [Phase 12 final report](../reports/phase-12-final-report.md).
+
+Phase 13 is **COMPLETE**, with the production-oriented FastAPI and PostgreSQL backend. The verified local publication, managed migrations, planner workflow, Neon TLS connectivity, authenticated application smoke test and aggregate coverage gates passed. See the [Phase 13 final report](../reports/phase-13-final-report.md) and [API guide](backend-api.md).
 
 | Phase and objective | Prerequisites | Deliverable | Test → completion criterion | Concepts to learn |
 | --- | --- | --- | --- | --- |

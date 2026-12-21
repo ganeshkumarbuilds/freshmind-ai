@@ -1,6 +1,6 @@
 # PostgreSQL design
 
-This is a proposed logical schema for the application phase. Analytical Parquet holds the immutable source snapshot, full hourly arrays, quality flags, fold-specific recovered histories, features and backtest outputs. PostgreSQL serves selected daily aggregates, published forecasts, user access and saved decisions. Load only the configured serving scope. A replayable manifest maps each import to its Parquet revision.
+The Phase 13 implementation follows this logical design. Analytical Parquet holds the immutable source snapshot, full hourly arrays, quality flags, fold-specific recovered histories, features and backtest outputs. PostgreSQL serves published forecasts, user access and saved decisions. Bounded historical reads provide daily aggregates. A replayable manifest maps each import to its Parquet revision. The authoritative implemented schema is `backend/app/models.py` with managed migration `backend/alembic/versions/0001_initial_postgresql_schema.py`. See [database integration](database-integration.md) for the actual serving schema and publication workflow.
 
 ## Relationships
 

@@ -1,0 +1,1 @@
+"""FreshMind application backend."""
