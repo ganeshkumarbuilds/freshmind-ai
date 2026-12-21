@@ -26,6 +26,8 @@ Phase 12 is **COMPLETE**, with 100,000 unlabeled June 6 explanation summaries, 5
 
 Phase 13 is **COMPLETE**, with the FastAPI backend, managed PostgreSQL schema, authenticated planner API, and verified local publication of 100,000 June 6 forecasts and associated summaries. The local PostgreSQL workflow, Neon TLS, migration and authentication smoke tests, and all required aggregate coverage gates passed. [Phase 13 final report](reports/phase-13-final-report.md) · [Backend API](docs/backend-api.md) · [Database integration](docs/database-integration.md)
 
+Phase 14 is **COMPLETE, with documented whole-frontend unit coverage limitations**. The responsive React application serves verified backend data and implements the public, authenticated analytics, forecasting, inventory, explanation and saved-scenario workflow. Real local PostgreSQL browser verification, API/session coverage targets, typecheck, lint and production build passed. [Phase 14 final report](reports/phase-14-final-report.md) · [Frontend architecture](docs/frontend-architecture.md) · [User guide](docs/user-guide.md)
+
 ## Phase 4 exploration
 
 Across 2.1 million store–product days from March 28 through May 8, 2024, stockout flags covered 11.48% of early selling hours and 33.64% of late selling hours. Positive sales appeared in 206,403 flagged hours. The timing of depletion within each hour remains unknown. [Executed notebook](notebooks/01_exploratory_data_analysis.ipynb) · [Analytical report](reports/exploratory-data-analysis.md) · [Business findings](reports/business-insights.md)

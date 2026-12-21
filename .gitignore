@@ -68,3 +68,5 @@ coverage.xml
 htmlcov/
 node_modules/
 coverage/
+frontend/test-results/
+frontend/playwright-report/

@@ -10,6 +10,8 @@ Phase 12 is **COMPLETE**, with full-population explanation summaries, exact Ridg
 
 Phase 13 is **COMPLETE**, with the production-oriented FastAPI and PostgreSQL backend. The verified local publication, managed migrations, planner workflow, Neon TLS connectivity, authenticated application smoke test and aggregate coverage gates passed. See the [Phase 13 final report](../reports/phase-13-final-report.md) and [API guide](backend-api.md).
 
+Phase 14 is **COMPLETE, with documented whole-frontend unit coverage limitations**. Public and authenticated planner routes operate against the verified local publication. The real desktop/mobile browser workflow and API/session coverage targets, frontend unit tests, typecheck, lint and build passed. See the [Phase 14 final report](../reports/phase-14-final-report.md) and [user guide](user-guide.md).
+
 | Phase and objective | Prerequisites | Deliverable | Test → completion criterion | Concepts to learn |
 | --- | --- | --- | --- | --- |
 | 1. Set up the environment | Windows workspace | Isolated Python package, lock, checks | Import, pytest, Ruff and pip checks → existing smoke suite passes. | Environments, editable installs, src layout |
