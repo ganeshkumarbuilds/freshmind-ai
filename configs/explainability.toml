@@ -1,0 +1,17 @@
+version = "1.0"
+forecast_date = "2024-06-06"
+training_cutoff = "2024-05-29"
+history_cutoff = "2024-06-05"
+seed = 42
+representative_series = 500
+ig_batch_size = 16
+ig_steps = 32
+ig_max_steps = 512
+ig_atol = 0.002
+ig_rtol = 0.005
+linear_atol = 0.000000001
+prediction_atol = 0.000001
+prediction_rtol = 0.000001
+inventory_atol = 0.000000001
+max_tree_rss = 2500000000
+minimum_available_ram = 2500000000

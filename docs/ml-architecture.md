@@ -67,6 +67,8 @@ Phase 10 adds a CPU-only 1,457-parameter LSTM shared across store-product sequen
 
 Phase 11 calibrates the frozen Ridge A and DL-B point models using May 30–June 5 chronological residuals, with cohort and pooled fallback, finite-rank symmetric intervals and empirical signed residual scenarios. A bounded single-period newsvendor engine evaluates feasible continuous or lot-constrained orders and publishes versioned June 6 inference and reference recommendations. See [inventory optimization](inventory-optimization.md).
 
+Phase 12 adds exact standardized Ridge contribution accounting and conditional LSTM Integrated Gradients through the deployed nonnegative inverse-log output. Historical reconstruction evidence, residual-calibration support, cost-optimal inventory target and feasible-order adjustments retain model and artifact provenance. The full-population summary and representative detailed neural cache use distinct counts. See [explainable AI](explainable-ai.md).
+
 ## One-period inventory policy
 
 Let `D` be next-day selling-window demand with forecast distribution `F`. Let `Cu > 0` be a marginal understock penalty and `Co > 0` a marginal overstock cost per normalized unit. With linear losses and a single decision before demand, the newsvendor target minimizes expected `Cu × max(D − S, 0) + Co × max(S − D, 0)`. Choose the lowest target stock `S` whose cumulative probability reaches `Cu / (Cu + Co)`. For an explicit cycle service target `p`, use `S = F⁻¹(p)` and record service-policy mode. The achieved fill rate is a separate quantity-weighted measure.

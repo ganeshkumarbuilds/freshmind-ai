@@ -24,7 +24,15 @@ def test_worker_checkpoint_resume_and_corruption(tmp_path):
     assert list(tmp_path.iterdir()) == [checkpoints]
 
 
-def test_worker_rejects_projection_before_allocating(tmp_path):
+def test_worker_rejects_projection_before_allocating(tmp_path, monkeypatch):
+    from freshmind.forecasting.resource_monitor import MemorySnapshot
+
+    # Establish a resident footprint below the hard ceiling but above the soft
+    # projection once worker startup is included, independent of test imports.
+    monkeypatch.setattr(
+        "freshmind.forecasting.fit_worker.capture_snapshot",
+        lambda: MemorySnapshot(200_000_000, 200_000_000, 4_000_000_000, None, 0, 0.0),
+    )
     x = np.ones((10, 2), dtype=np.float32)
     with pytest.raises(RuntimeError, match="projection"):
         isolated_fit("ridge", {"alpha": 1.0}, x, x[:, 0], tmp_path, limit=600_000_000)

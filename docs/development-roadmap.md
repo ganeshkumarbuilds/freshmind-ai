@@ -4,7 +4,9 @@ Phases 1–7 have implementation and evidence. Phase 7's 100-series sample and 5
 
 Phase 10 is **COMPLETE**. Both resource-efficient LSTMs completed full-population training, frozen validation, final inference and aggregate quality gates. Ridge A remains the observed-sales champion. DL-B replaces Ridge B as the provisional demand-aware candidate after meeting the predefined proxy and bias criteria. See the [Phase 10 final report](../reports/phase-10-final-report.md).
 
-Phase 11 is **COMPLETE**, with the authorized chronological calibration replay, five inventory policies and cost/supply sensitivities, 100,000 June 6 unlabeled forecast/recommendation records and passing aggregate quality gates. DL-B uncertainty-aware optimization is the provisional policy under the default simulated scenario. See the [Phase 11 final report](../reports/phase-11-final-report.md). Phase 12 remains planned.
+Phase 11 is **COMPLETE**, with the authorized chronological calibration replay, five inventory policies and cost/supply sensitivities, 100,000 June 6 unlabeled forecast/recommendation records and passing aggregate quality gates. DL-B uncertainty-aware optimization is the provisional policy under the default simulated scenario. See the [Phase 11 final report](../reports/phase-11-final-report.md).
+
+Phase 12 is **COMPLETE**, with full-population explanation summaries, exact Ridge local effects, representative neural attribution caches, numerically reconciled planner explanations and passing aggregate quality gates. See the [Phase 12 final report](../reports/phase-12-final-report.md). Phase 13 remains planned.
 
 | Phase and objective | Prerequisites | Deliverable | Test → completion criterion | Concepts to learn |
 | --- | --- | --- | --- | --- |
