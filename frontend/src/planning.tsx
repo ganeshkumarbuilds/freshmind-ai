@@ -312,6 +312,13 @@ export function Planner() {
                 >
                   Explain forecast →
                 </Link>
+                <Link
+                  className="text-button"
+                  to={`/app/copilot?forecast=${id}`}
+                  state={{ inventory: input }}
+                >
+                  Ask Copilot
+                </Link>
               </div>
               <form
                 className="save-form"
@@ -443,6 +450,13 @@ export function Explain() {
       <Header
         title="Explainable AI"
         description="Understand verified model behavior and the numerical replenishment decision."
+        action={
+          id ? (
+            <Link className="button" to={`/app/copilot?forecast=${id}`}>
+              Ask Copilot
+            </Link>
+          ) : undefined
+        }
       />
       <Card title="Select a forecast">
         <ForecastPicker

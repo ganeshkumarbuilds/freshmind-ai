@@ -12,6 +12,249 @@
   --bg: #f7f8f5;
   --white: #fff;
 }
+.copilot-layout {
+  display: grid;
+  grid-template-columns: minmax(205px, 1fr) minmax(0, 3fr);
+  gap: 20px;
+  align-items: start;
+}
+.conversation-list h3 {
+  margin: 22px 0 12px;
+}
+.conversation-list .full {
+  margin-top: 0;
+}
+.conversation-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  border-radius: 8px;
+  padding: 7px 4px;
+  margin: 5px 0;
+}
+.conversation-row.selected {
+  background: var(--sage);
+}
+.conversation-row > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: var(--forest);
+  font-size: 13px;
+  flex: 1;
+  min-width: 0;
+}
+.conversation-row small {
+  display: block;
+}
+.copilot-chat {
+  min-height: 650px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.copilot-status {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--forest);
+}
+.copilot-status small {
+  display: block;
+  margin-top: 3px;
+}
+.copilot-context {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+}
+.copilot-context summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  gap: 16px;
+  max-height: 54vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+}
+.copilot-result {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0;
+}
+.copilot-result > div {
+  background: white;
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 9px;
+  display: grid;
+  gap: 4px;
+}
+.copilot-result strong {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+  color: var(--green);
+}
+.copilot-result span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.copilot-reply .detail-list dt {
+  min-width: 100px;
+}
+.copilot-reply .detail-list dd {
+  max-width: 70%;
+}
+.chat-welcome {
+  padding: 32px 12px;
+  text-align: center;
+  color: var(--muted);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.chat-welcome svg {
+  color: var(--green);
+}
+.chat-welcome h2 {
+  color: var(--forest);
+}
+.suggestions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 10px auto;
+  max-width: 650px;
+}
+.suggestions button {
+  text-align: left;
+  justify-content: flex-start;
+  font-size: 13px;
+  font-weight: 500;
+}
+.user-bubble {
+  max-width: 85%;
+  margin: 10px 0 12px auto;
+  background: var(--sage);
+  padding: 12px 16px;
+  border-radius: 14px 14px 3px 14px;
+  color: var(--forest);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.copilot-reply {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.reply-meta {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.reply-meta .brand-mark {
+  width: 29px;
+  height: 29px;
+}
+.reply-text {
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+.copilot-block,
+.citation-group {
+  background: #f7f9f6;
+  border: 1px solid var(--border);
+  padding: 13px;
+  border-radius: 8px;
+}
+.citation-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.citation-group details,
+.copilot-block details {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.citation-group summary,
+.copilot-block summary {
+  cursor: pointer;
+  color: var(--forest);
+}
+.copilot-values {
+  display: grid;
+  gap: 6px;
+}
+.copilot-value-card {
+  background: white;
+  padding: 8px;
+  border-radius: 6px;
+}
+.chat-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: auto;
+}
+.chat-composer .field {
+  flex: 1;
+}
+.chat-composer textarea {
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  min-height: 70px;
+  width: 100%;
+  font: inherit;
+}
+.chat-composer textarea:focus-visible {
+  outline: 3px solid #8eab76;
+  outline-offset: 2px;
+}
+@media (max-width: 768px) {
+  .copilot-layout {
+    grid-template-columns: 1fr;
+  }
+  .copilot-chat {
+    min-height: 500px;
+  }
+  .suggestions {
+    grid-template-columns: 1fr;
+  }
+  .conversation-list {
+    max-height: 280px;
+    overflow: auto;
+  }
+  .chat-composer {
+    flex-wrap: wrap;
+  }
+  .chat-composer .field {
+    flex-basis: 100%;
+  }
+  .user-bubble {
+    max-width: 100%;
+  }
+}
 .interval-figure {
   margin: 12px 0;
 }

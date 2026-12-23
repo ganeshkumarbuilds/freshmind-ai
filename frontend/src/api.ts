@@ -152,11 +152,15 @@ export function params(values: Record<string, string | number | undefined>) {
     if (v !== undefined && v !== "") p.set(k, String(v));
   return p.size ? `?${p}` : "";
 }
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function api<T>(
+  path: string,
+  init: RequestInit = {},
+  timeoutMs = 30000,
+): Promise<T> {
   const headers = new Headers(init.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
   if (init.body) headers.set("Content-Type", "application/json");
-  const timeout = AbortSignal.timeout(30000);
+  const timeout = AbortSignal.timeout(timeoutMs);
   const signal = init.signal
     ? AbortSignal.any([init.signal, timeout])
     : timeout;
@@ -178,8 +182,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     ? (undefined as T)
     : ((await response.json()) as T);
 }
-export const post = <T>(path: string, body: unknown) =>
-  api<T>(path, { method: "POST", body: JSON.stringify(body) });
+export const post = <T>(path: string, body: unknown, timeoutMs = 30000) =>
+  api<T>(path, { method: "POST", body: JSON.stringify(body) }, timeoutMs);
 export const modelName = (model: string) =>
   ({
     A: "Ridge A",

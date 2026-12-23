@@ -563,6 +563,12 @@ export function Forecasts() {
                     >
                       Explain
                     </Link>
+                    <Link
+                      className="text-button"
+                      to={`/app/copilot?forecast=${f.id}`}
+                    >
+                      Ask Copilot
+                    </Link>
                   </div>
                 ))}
               </div>

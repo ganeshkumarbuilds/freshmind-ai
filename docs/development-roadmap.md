@@ -12,6 +12,8 @@ Phase 13 is **COMPLETE**, with the production-oriented FastAPI and PostgreSQL ba
 
 Phase 14 is **COMPLETE, with documented whole-frontend unit coverage limitations**. Public and authenticated planner routes operate against the verified local publication. The real desktop/mobile browser workflow and API/session coverage targets, frontend unit tests, typecheck, lint and build passed. See the [Phase 14 final report](../reports/phase-14-final-report.md) and [user guide](user-guide.md).
 
+Phase 15 is **INCOMPLETE — verified local implementation with external and native environment blockers**. The shared knowledge corpus, local dense/hybrid retrieval, structured tools, browser workflow, Neon pgvector schema, MLOps release/drift checks and aggregate quality gates passed. Live generation awaits the configured free provider, and native local pgvector/container smoke verification requires a compatible extension or Docker Engine. See the [Phase 15 final report](../reports/phase-15-final-report.md), [RAG architecture](rag-architecture.md) and [MLOps guide](mlops.md).
+
 | Phase and objective | Prerequisites | Deliverable | Test → completion criterion | Concepts to learn |
 | --- | --- | --- | --- | --- |
 | 1. Set up the environment | Windows workspace | Isolated Python package, lock, checks | Import, pytest, Ruff and pip checks → existing smoke suite passes. | Environments, editable installs, src layout |

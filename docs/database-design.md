@@ -2,6 +2,8 @@
 
 The Phase 13 implementation follows this logical design. Analytical Parquet holds the immutable source snapshot, full hourly arrays, quality flags, fold-specific recovered histories, features and backtest outputs. PostgreSQL serves published forecasts, user access and saved decisions. Bounded historical reads provide daily aggregates. A replayable manifest maps each import to its Parquet revision. The authoritative implemented schema is `backend/app/models.py` with managed migration `backend/alembic/versions/0001_initial_postgresql_schema.py`. See [database integration](database-integration.md) for the actual serving schema and publication workflow.
 
+Phase 15 migration `0002` adds `knowledge_publications`, `knowledge_documents`, `knowledge_chunks`, `copilot_conversations` and `copilot_turns`. A partial unique index enforces the single active knowledge generation. Knowledge embeddings use normalized 384-dimensional arrays and native pgvector cosine distance where available. Shared knowledge is independent of user data. Conversations have an owner foreign key; turn records cascade with their conversation. A completed question and its answer share one transactional turn with an idempotent request ID and elapsed milliseconds. See [RAG architecture](rag-architecture.md).
+
 ## Relationships
 
 ```mermaid

@@ -25,6 +25,17 @@ class Settings(BaseSettings):
     cors_allowed_origins: str = "http://localhost:5173"
     artifact_root: Path = ROOT
     log_level: str = "INFO"
+    rag_enabled: bool = True
+    openrouter_api_key: SecretStr | None = None
+    openrouter_model: str = ""
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    openrouter_timeout_seconds: float = Field(default=20, ge=1, le=60)
+    openrouter_max_output_tokens: int = Field(default=1200, ge=64, le=1200)
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    embedding_model_revision: str = "c9745ed1d9f207416be6d2e6f8de32d1f16199bf"
+    rag_top_k: int = Field(default=5, ge=1, le=10)
+    rag_max_context_tokens: int = Field(default=3000, ge=500, le=5000)
+    rag_max_tool_calls: int = Field(default=2, ge=1, le=4)
 
     @field_validator("app_env")
     @classmethod

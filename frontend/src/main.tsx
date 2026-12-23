@@ -23,6 +23,7 @@ import {
   LogOut,
   PanelLeftClose,
   CalendarDays,
+  MessageCircle,
   X,
 } from "lucide-react";
 import { AuthProvider, useAuth } from "./auth";
@@ -51,12 +52,14 @@ const Explain = lazy(() =>
 const Scenarios = lazy(() =>
   import("./planning").then((m) => ({ default: m.Scenarios })),
 );
+const CopilotPage = lazy(() => import("./copilot"));
 const links = [
   ["", "Overview", LayoutDashboard],
   ["demand", "Demand analytics", ChartNoAxesCombined],
   ["forecasts", "Forecasts", ChartSpline],
   ["inventory", "Inventory planner", ShoppingBasket],
   ["explain", "Explainable AI", ScanSearch],
+  ["copilot", "FreshMind Copilot", MessageCircle],
   ["scenarios", "Saved scenarios", FolderOpen],
   ["performance", "Model performance", ChartBar],
   ["settings", "Settings", Settings],
@@ -242,6 +245,7 @@ export function App() {
         <Route path="forecasts" element={<Forecasts />} />
         <Route path="inventory" element={<Planner />} />
         <Route path="explain" element={<Explain />} />
+        <Route path="copilot" element={<CopilotPage />} />
         <Route path="scenarios" element={<Scenarios />} />
         <Route path="performance" element={<ModelPerformance />} />
         <Route path="settings" element={<Account />} />

@@ -3,6 +3,7 @@
 import logging
 import secrets
 from contextlib import asynccontextmanager
+from time import perf_counter
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
@@ -14,7 +15,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from .artifacts import Artifacts
 from .auth import PASSWORD_HASHER, AttemptLimiter
 from .config import Settings
+from .copilot import Copilot
+from .copilot import router as copilot_router
 from .db import Database
+from .operations import Metrics
 from .routes import router
 from .services import Explanations
 
@@ -30,10 +34,23 @@ class RequestBoundary:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         request_id = str(uuid4())
+        started = perf_counter()
         scope.setdefault("state", {})["request_id"] = request_id
 
         async def protected_send(message):
             if message["type"] == "http.response.start":
+                status = message["status"]
+                metrics = scope["app"].state.metrics
+                category = (
+                    "api_server_error"
+                    if status >= 500
+                    else "api_client_error"
+                    if status >= 400
+                    else "api_ok"
+                )
+                metrics.record(category, (perf_counter() - started) * 1000)
+                if status == 401:
+                    metrics.record("auth_failure")
                 message.setdefault("headers", []).extend(
                     [
                         (b"x-request-id", request_id.encode()),
@@ -101,6 +118,8 @@ def create_app(settings=None):
         app.state.artifacts = Artifacts(settings.artifact_root)
         app.state.statistics = app.state.artifacts.statistics()
         app.state.explanations = Explanations(app.state.artifacts)
+        app.state.copilot = Copilot(settings)
+        app.state.metrics = Metrics()
         app.state.limiter = AttemptLimiter()
         app.state.dummy_hash = PASSWORD_HASHER.hash(secrets.token_urlsafe(32))
         try:
@@ -215,6 +234,7 @@ def create_app(settings=None):
         }
 
     app.include_router(router)
+    app.include_router(copilot_router)
     return app
 
 

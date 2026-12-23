@@ -1,0 +1,9 @@
+# Copilot user guide
+
+Sign in to FreshMind and select **FreshMind Copilot** from the workspace navigation. Create a conversation, enter a methodology question or choose a suggested question. The response shows its evidence citations and whether it came from local analytical services, retrieved evidence excerpts or a configured external generation provider.
+
+For numerical planning, select a published forecast in the context controls. You can also open Copilot from the forecast, inventory or explainability pages. Supply inventory assumptions when a recommendation or sensitivity question requires them. Example questions include “Compare Ridge and LSTM forecasts for store 0 product 4”, “Calculate inventory recommendation”, “What happens if incoming inventory increases?”, and “Explain factors”. The existing backend performs all forecast and inventory calculations. The structured response displays the exact returned numeric values and source references. The historical June 6 forecast is unlabeled, and quantities use normalized demand units.
+
+Click an evidence disclosure to read the source section and excerpt. Retrieved passages describe historical methodology and development results. A missing external provider is explicitly displayed, and the assistant can still retrieve evidence and return local structured results. No generated answer is claimed in that state. Conversations are private to your signed-in account and can be retrieved or deleted. A synthetic user cannot access another user's conversations or saved scenarios. The assistant does not execute arbitrary commands, modify scenarios or place orders.
+
+External generation, when configured, sends your methodology question and selected shared knowledge excerpts to the configured OpenRouter service. Avoid including credentials or sensitive information in questions. Numerical scenario requests stay local. Use the existing account logout control to end your session.

@@ -20,6 +20,7 @@ dependencies = [
 
 [project.optional-dependencies]
 deep-learning = ["torch==2.7.1"]
+rag = ["sentence-transformers==3.4.1", "transformers==4.49.0", "hf-xet==1.8.2"]
 backend = [
     "fastapi==0.115.12", "uvicorn==0.34.2", "sqlalchemy==2.0.41",
     "alembic==1.16.1", "psycopg[binary]==3.2.9", "pydantic==2.11.5",

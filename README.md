@@ -28,6 +28,8 @@ Phase 13 is **COMPLETE**, with the FastAPI backend, managed PostgreSQL schema, a
 
 Phase 14 is **COMPLETE, with documented whole-frontend unit coverage limitations**. The responsive React application serves verified backend data and implements the public, authenticated analytics, forecasting, inventory, explanation and saved-scenario workflow. Real local PostgreSQL browser verification, API/session coverage targets, typecheck, lint and production build passed. [Phase 14 final report](reports/phase-14-final-report.md) · [Frontend architecture](docs/frontend-architecture.md) · [User guide](docs/user-guide.md)
 
+Phase 15 integrates an evidence-grounded Copilot, versioned knowledge retrieval, read-only analytical tools and MLOps verification. Local dense retrieval and the Neon pgvector capability have been verified. External generation requires a configured free provider, and container execution requires an available Docker Engine. [Copilot architecture](docs/rag-architecture.md) · [Copilot guide](docs/copilot-guide.md) · [MLOps](docs/mlops.md)
+
 ## Phase 4 exploration
 
 Across 2.1 million store–product days from March 28 through May 8, 2024, stockout flags covered 11.48% of early selling hours and 33.64% of late selling hours. Positive sales appeared in 206,403 flagged hours. The timing of depletion within each hour remains unknown. [Executed notebook](notebooks/01_exploratory_data_analysis.ipynb) · [Analytical report](reports/exploratory-data-analysis.md) · [Business findings](reports/business-insights.md)
