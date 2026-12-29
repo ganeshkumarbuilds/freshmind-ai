@@ -20,8 +20,8 @@ from freshmind.deep_learning.training import predict
 from freshmind.features.history import CATEGORY, CONTEXT, KEY, SALE, STOCK, History
 from freshmind.forecasting.inference import load_bundle
 from freshmind.forecasting.resource_monitor import capture_snapshot, check_memory_budget
-from freshmind.optimization.calibration import BASE, LSTM, RIDGE, SOURCE
 from freshmind.optimization.inventory import Scenario, optimize, performance
+from freshmind.optimization.paths import BASE, LSTM, RIDGE, SOURCE
 from freshmind.optimization.uncertainty import cohort_codes, empirical_quantile
 from freshmind.reconstruction.forecasting import GROUP_A, KEY_DATE
 from freshmind.reconstruction.loading import DATES, verify_artifact

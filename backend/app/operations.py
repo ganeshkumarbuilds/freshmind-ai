@@ -7,7 +7,7 @@ from threading import Lock
 from sqlalchemy import func, select, text, update
 
 from freshmind.data.acquisition import sha256
-from freshmind.optimization.calibration import LSTM, RIDGE
+from freshmind.optimization.paths import LSTM, RIDGE
 from freshmind.reconstruction.loading import verify_artifact
 
 from .models import (
