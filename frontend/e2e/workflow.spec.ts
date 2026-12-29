@@ -1,7 +1,15 @@
 import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
-const shotDir = "../reports/phase14-screenshots";
+import { resolve } from "node:path";
+const shotDir = process.env.FRESHMIND_E2E_SCREENSHOT_DIR
+  ? resolve(process.env.FRESHMIND_E2E_SCREENSHOT_DIR, "phase14")
+  : "../reports/phase14-screenshots";
+const apiUrl = (path: string) =>
+  new URL(
+    path,
+    process.env.FRESHMIND_E2E_API_URL ?? "http://127.0.0.1:8000",
+  ).toString();
 test("verified planner journey and responsive pages", async ({
   page,
   request,
@@ -168,35 +176,41 @@ test("verified planner journey and responsive pages", async ({
   ).toBeVisible();
   await shot("scenarios");
   const other = `phase14-${randomUUID()}@example.com`;
-  const second = await request.post("/api/v1/auth/register", {
+  const second = await request.post(apiUrl("/api/v1/auth/register"), {
     data: { email: other, password },
   });
   expect(second.status()).toBe(201);
-  const login = await request.post("/api/v1/auth/login", {
+  const login = await request.post(apiUrl("/api/v1/auth/login"), {
     data: { email: other, password },
   });
   expect(login.status()).toBe(200);
   const credential = (await login.json()).access_token;
-  const ownLogin = await request.post("/api/v1/auth/login", {
+  const ownLogin = await request.post(apiUrl("/api/v1/auth/login"), {
     data: { email, password },
   });
   const ownToken = (await ownLogin.json()).access_token;
-  const own = await request.get("/api/v1/scenarios", {
+  const own = await request.get(apiUrl("/api/v1/scenarios"), {
     headers: { Authorization: `Bearer ${ownToken}` },
   });
   const scenario = (await own.json()).items[0];
-  const foreign = await request.get(`/api/v1/scenarios/${scenario.id}`, {
+  const ownScenario = await request.get(
+    apiUrl(`/api/v1/scenarios/${scenario.id}`),
+    { headers: { Authorization: `Bearer ${ownToken}` } },
+  );
+  expect(ownScenario.status()).toBe(200);
+  expect((await ownScenario.json()).name).toBe("Browser verification revised");
+  const foreign = await request.get(apiUrl(`/api/v1/scenarios/${scenario.id}`), {
     headers: { Authorization: `Bearer ${credential}` },
   });
   expect(foreign.status()).toBe(404);
-  const foreignList = await request.get("/api/v1/scenarios", {
+  const foreignList = await request.get(apiUrl("/api/v1/scenarios"), {
     headers: { Authorization: `Bearer ${credential}` },
   });
   expect((await foreignList.json()).items).toHaveLength(0);
-  await request.post("/api/v1/auth/logout", {
+  await request.post(apiUrl("/api/v1/auth/logout"), {
     headers: { Authorization: `Bearer ${credential}` },
   });
-  await request.post("/api/v1/auth/logout", {
+  await request.post(apiUrl("/api/v1/auth/logout"), {
     headers: { Authorization: `Bearer ${ownToken}` },
   });
   await page.getByRole("button", { name: "Delete", exact: true }).click();

@@ -18,7 +18,6 @@ from backend.app.models import (
     RecommendationSummary,
     User,
 )
-from dotenv import dotenv_values
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
@@ -28,10 +27,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.fixture(scope="module")
 def settings():
-    path = ROOT / "data/processed/backend-local/.env.test"
-    if not path.exists():
-        pytest.skip("Disposable PostgreSQL configuration unavailable")
-    value = dotenv_values(path)["DATABASE_URL"]
+    from backend.tests.conftest import staging_database_url
+
+    value = staging_database_url()
     result = Settings(
         app_env="test",
         database_url=value,
@@ -109,6 +107,88 @@ def test_settings_and_password_validation():
     limiter.check("x")
     with pytest.raises(HTTPException):
         verify_token(s, "invalid")
+
+
+def test_jwt_round_trip_enforces_hs256_and_registered_claims():
+    from types import SimpleNamespace
+
+    from backend.app.auth import encode_token, verify_token
+    from fastapi import HTTPException
+
+    settings = Settings(
+        app_env="test",
+        jwt_secret_key="offline-jwt-regression-secret-" + "x" * 64,
+    )
+    key = settings.jwt_secret_key.get_secret_value()
+    expires = datetime.now(UTC) + timedelta(minutes=5)
+    token = encode_token(settings, SimpleNamespace(id=42), "session-42", expires)
+    assert verify_token(settings, token) == (42, "session-42")
+
+    claims = jwt.decode(
+        token, key, algorithms=["HS256"], options={"verify_signature": False}
+    )
+    invalid_tokens = (
+        jwt.encode(claims, key, algorithm="HS512"),
+        jwt.encode({**claims, "iss": "wrong-issuer"}, key, algorithm="HS256"),
+        jwt.encode(
+            {key: value for key, value in claims.items() if key != "jti"},
+            key,
+            algorithm="HS256",
+        ),
+        jwt.encode(
+            {**claims, "exp": datetime.now(UTC) - timedelta(minutes=1)},
+            key,
+            algorithm="HS256",
+        ),
+    )
+    for invalid in invalid_tokens:
+        with pytest.raises(HTTPException) as error:
+            verify_token(settings, invalid)
+        assert error.value.status_code == 401
+
+
+def test_staging_database_target_is_loopback_55432_only():
+    from backend.tests.conftest import validate_disposable_database_url
+
+    accepted = "postgresql+psycopg://planner:test-only@127.0.0.1:55432/freshmind_test"
+    assert validate_disposable_database_url(accepted) == accepted
+    for rejected in (
+        "postgresql+psycopg://planner:test-only@127.0.0.1:5432/freshmind_test",
+        "postgresql+psycopg://planner:test-only@localhost:55432/freshmind_test",
+        "postgresql+psycopg://planner:test-only@db:55432/freshmind_test",
+    ):
+        with pytest.raises(ValueError, match="approved isolated staging endpoint"):
+            validate_disposable_database_url(rejected)
+
+
+def test_utf8_staging_config_is_selected_without_changing_default(monkeypatch):
+    from backend.tests.conftest import staging_database_url
+    from sqlalchemy.engine import make_url
+
+    monkeypatch.delenv("FRESHMIND_TEST_DATABASE_URL", raising=False)
+    monkeypatch.setenv("FRESHMIND_TEST_DATABASE_CONFIG", "utf8")
+    url = make_url(staging_database_url())
+    assert (url.host, url.port, url.database, url.username) == (
+        "127.0.0.1",
+        55432,
+        "freshmind_staging_utf8",
+        "freshmind",
+    )
+
+
+def test_e2e_database_config_is_separate_from_populated_staging(monkeypatch):
+    from backend.tests.conftest import staging_database_url
+    from sqlalchemy.engine import make_url
+
+    monkeypatch.delenv("FRESHMIND_TEST_DATABASE_URL", raising=False)
+    monkeypatch.setenv("FRESHMIND_TEST_DATABASE_CONFIG", "e2e")
+    url = make_url(staging_database_url())
+    assert (url.host, url.port, url.database, url.username) == (
+        "127.0.0.1",
+        55432,
+        "freshmind_e2e",
+        "freshmind",
+    )
 
 
 @pytest.mark.postgres
@@ -503,3 +583,41 @@ def test_complete_workflow(client, settings):
     db.close()
     path = ROOT / "data/processed/backend-local/endpoint-timings.json"
     path.write_text(json.dumps(timings, indent=2))
+
+
+def test_default_config_accepts_approved_ci_database(monkeypatch, tmp_path):
+    from backend.tests import conftest
+
+    missing_config = tmp_path / "missing.env"
+    monkeypatch.setitem(
+        conftest.CONFIGS,
+        "default",
+        (missing_config, {"postgres", "freshmind"}),
+    )
+    monkeypatch.setenv(
+        "FRESHMIND_TEST_DATABASE_URL",
+        "postgresql+psycopg://planner:test-only@127.0.0.1:55432/freshmind",
+    )
+    monkeypatch.delenv("FRESHMIND_TEST_DATABASE_CONFIG", raising=False)
+
+    assert conftest.staging_database_url().endswith("/freshmind")
+
+
+def test_unapproved_database_names_are_rejected(monkeypatch):
+    from backend.tests import conftest
+
+    cases = (
+        ("default", "production"),
+        ("utf8", "freshmind"),
+        ("e2e", "freshmind_staging_utf8"),
+    )
+
+    for config_name, database_name in cases:
+        monkeypatch.setenv("FRESHMIND_TEST_DATABASE_CONFIG", config_name)
+        monkeypatch.setenv(
+            "FRESHMIND_TEST_DATABASE_URL",
+            f"postgresql+psycopg://planner:test-only@127.0.0.1:55432/{database_name}",
+        )
+
+        with pytest.raises(ValueError, match="not approved"):
+            conftest.staging_database_url()

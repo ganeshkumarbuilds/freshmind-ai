@@ -21,7 +21,6 @@ from backend.app.knowledge import (
 )
 from backend.app.models import AuditEvent, Conversation, KnowledgePublication, User
 from backend.app.operations import Metrics, validate_membership, verify_release
-from dotenv import dotenv_values
 from fastapi.testclient import TestClient
 from sqlalchemy import delete, select
 
@@ -256,15 +255,9 @@ def test_chronological_drift_fixture(tmp_path):
 
 @pytest.fixture
 def local_settings():
-    path = ROOT / "data/processed/backend-local/.env.test"
-    if not path.exists():
-        pytest.skip("Disposable local PostgreSQL configuration unavailable")
-    value = settings(database_url=dotenv_values(path)["DATABASE_URL"])
-    assert (
-        value.connection_url().host == "127.0.0.1"
-        and value.connection_url().port == 55432
-    )
-    return value
+    from backend.tests.conftest import staging_database_url
+
+    return settings(database_url=staging_database_url())
 
 
 @pytest.mark.postgres

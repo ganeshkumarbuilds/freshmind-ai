@@ -100,3 +100,38 @@ These results are separate from historical test results recorded earlier in this
 No application source, database configuration, production infrastructure, or existing database was changed for this report update. No secrets or connection credentials are included.
 
 Final verdict: **NO-GO — NOT READY FOR DEPLOYMENT**
+
+
+## Deployment Readiness Continuation ? 28 December 2026
+
+This section records a fresh verification pass. Earlier historical results above remain unchanged. The existing untracked `freshmind-runtime-artifacts.zip` and `reports/staging-artifact-manifest-20261223.csv` were preserved.
+
+### Confirmed fix
+
+Added `frontend/vercel.json` with Vercel's SPA fallback rewrite to `/index.html`. The frontend uses browser-history React Router routes, and no Vercel config existed. Vercel's current Vite guidance says deep links in an SPA need this rewrite; otherwise direct navigation/reloads can return 404. The JSON parsed and its rewrite was checked. The Vercel project should use `frontend` as its root and must set `VITE_API_BASE_URL` to the Render API origin (the client appends `/api/v1`). This config change does not route API requests to the SPA when the API origin is configured.
+
+### Fresh verification results
+
+- Frontend TypeScript: **PASS** ? `npm.cmd run typecheck`.
+- Frontend ESLint: **PASS** ? `npm.cmd run lint`.
+- Frontend unit tests: **PASS** ? `npm.cmd exec vitest -- run --configLoader runner`; 21 passed across 4 files. Vite reports that the runner config loader is deprecated for a future Vite 9 release.
+- Backend offline tests: **PASS** ? `.venv\Scripts\python.exe -m pytest -p no:cacheprovider -m "not postgres" backend\tests -q`; 22 passed, 7 PostgreSQL tests deselected, one upstream Starlette/AnyIO deprecation warning.
+- Full safe offline Python/ML suite: **PARTIAL** ? `.venv\Scripts\python.exe -m pytest -p no:cacheprovider -m "not real_data and not postgres" -q`; 325 passed, 21 deselected, and 2 failed when runtime memory preflights observed available RAM below the preserved 2,500,000,000-byte minimum. The exact observed values were 2,441,814,016 and 2,363,539,456 bytes. After concurrent checks ended, available RAM measured 3,163,406,336 bytes; rerunning only those two tests unchanged passed both in 34.52 seconds. No resource threshold or test assertion was changed.
+- Ruff: **PASS** ? `ruff check --no-cache .` (all checks passed) and `ruff format --check --no-cache .` (237 files already formatted).
+- Python dependency consistency: **PASS** ? `python -m pip check`; no broken requirements.
+- Production frontend build: **PASS** ? `npm.cmd exec vite -- build --configLoader runner --outDir C:\Projects\AIML\freshmind-build-audit-20261228-01`; 2,887 modules transformed and six asset files emitted. The existing `frontend/dist` directory was not touched. The default config loader separately hit the known Windows EPERM while writing `frontend/node_modules/.vite-temp`; the runner-loader build succeeded.
+- Local preview: **PASS** ? Vite preview served `/` and `/app/copilot` with HTTP 200; both JavaScript and CSS assets referenced by `index.html` returned HTTP 200. Preview was stopped afterward.
+- API registration: **PASS (registration only)** ? generated OpenAPI listed 38 operations under `/api/v1`.
+- Isolated no-database API smoke: `/health/live` returned 200; `/api/v1/public/statistics` returned 200 and reported 50,000 series, 898 stores, and 865 products. `/health/ready` returned the expected 503 because this smoke test intentionally had no database configured.
+
+### API and end-to-end status
+
+The backend has 38 registered `/api/v1` operations, including authentication, catalog, forecasts, dashboard/history, inventory, explanations, scenarios, and Copilot. Registration and public offline behavior were verified, but the authenticated/database-backed operations were **not fully verified** in this pass. The configured disposable test port `127.0.0.1:55432` was closed. Although the local test configuration file exists, its credentials were not read or printed, and no connection was attempted. Neon was not contacted.
+
+**PostgreSQL integration: BLOCKED.** **Playwright E2E: BLOCKED.** Existing browser tests create and remove accounts, scenarios, and Copilot conversations; they require a confirmed isolated database. Their real dashboard/100,000 forecast publication, inventory, explanation, conversation persistence, ownership, and mobile workflows therefore remain unverified. No test was run against production or an unverified local database.
+
+### Deployment gates and verdict
+
+The frontend routing configuration defect is fixed. The repository still has no Render service configuration; Render must be configured with the non-Docker start command `python -m uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT --no-access-log`, an attached artifact disk, and required staging-only environment settings. Configure `ARTIFACT_ROOT` to the repository source root when the disk is mounted at its `data` subdirectory, provide a staging `DATABASE_URL`, a strong `JWT_SECRET_KEY`, and an exact HTTPS `CORS_ALLOWED_ORIGINS` value. The Vercel build must receive `VITE_API_BASE_URL` at build time. No values are recorded here.
+
+Overall verdict remains **NO-GO ? NOT READY FOR DEPLOYMENT** until an isolated staging database is positively established, migrations and database integration pass on it, and Playwright verifies the real authenticated workflows against that staging publication. The resource-sensitive suite also needs a full run when the preserved RAM preflight can be met throughout execution. No deployment, database migration, commit, or push was performed.

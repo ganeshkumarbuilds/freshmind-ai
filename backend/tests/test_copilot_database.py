@@ -10,6 +10,7 @@ from backend.app.config import Settings
 from backend.app.db import Database
 from backend.app.knowledge import digest, retrieve, vector_available
 from backend.app.models import KnowledgePublication
+from backend.tests.conftest import staging_database_url
 from sqlalchemy import select
 
 
@@ -29,13 +30,15 @@ class UnavailableEmbedder(FixtureEmbedder):
 
 @pytest.mark.postgres
 def test_transactional_fixture_retrieval(monkeypatch, tmp_path):
-    url = os.environ.get("FRESHMIND_TEST_DATABASE_URL")
-    if not url:
-        pytest.skip("Explicit disposable PostgreSQL fixture URL required")
+    url = staging_database_url()
     settings = Settings(
         database_url=url, app_env="test", jwt_secret_key=secrets.token_urlsafe(48)
     )
-    assert settings.connection_url().host in {"localhost", "127.0.0.1", "db"}
+    target = settings.connection_url()
+    if target.host != "127.0.0.1" or target.port != 55432:
+        raise ValueError(
+            "Database URL must target the approved isolated staging endpoint"
+        )
     db = Database(settings)
     try:
         with db.sessions() as session:
