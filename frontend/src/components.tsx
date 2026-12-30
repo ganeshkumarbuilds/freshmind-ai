@@ -1,6 +1,6 @@
 import { useState, type ReactNode, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   Leaf,
   ChevronLeft,
@@ -17,9 +17,13 @@ import {
   type Page,
   type Forecast,
 } from "./api";
+
 export function Brand() {
+  const { pathname } = useLocation();
+  const destination = pathname.startsWith("/app") ? "/app" : "/";
+
   return (
-    <Link className="brand" to="/">
+    <Link className="brand" to={destination}>
       <span className="brand-mark">
         <Leaf size={22} />
       </span>
@@ -27,6 +31,7 @@ export function Brand() {
     </Link>
   );
 }
+
 export function Header({
   title,
   description,
