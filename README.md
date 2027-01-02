@@ -1,162 +1,314 @@
 # FreshMind AI
 
-Phase 6 publishes next-day predictors, separate labels and eligibility metadata from verified daily observations. [Feature engineering guide](docs/feature-engineering.md) · [Measured feature report](reports/feature-engineering-report.md)
+**Demand Forecasting and Inventory Optimization for Perishable Retail**
 
-**Intelligent Demand Forecasting and Inventory Optimization Platform for Perishable Retail**
+FreshMind AI is an end-to-end machine-learning and analytics platform designed to help grocery retailers make better replenishment decisions for perishable products. It addresses a key limitation of sales-based forecasting: when an item is out of stock, recorded sales can understate actual customer demand.
 
-Grocery retailers observe how many units sell while an item is available. After it sells out, shoppers may still want it, but the sales record cannot capture those purchases. A forecast based on sales alone can reinforce shortages. Ordering too much creates a different cost when unsold food spoils.
+The project combines stockout-aware demand analysis, chronological forecasting experiments, uncertainty calibration, inventory policy simulation, explainable predictions, and a full-stack planning interface.
 
-## Business objectives and proposed solution
+> **Project status:** Phases 1–14 are complete, with documented scope and coverage limitations. Phase 15 integrates the evidence-grounded Copilot and MLOps verification workflows. The project is an actively developed research and engineering platform; experimental and proxy results are identified as such throughout this README.
 
-- **Estimate unmet demand.** Use availability signals to identify stockout periods and estimate the demand hidden during those periods.
-- **Forecast demand.** Compare forecasts against simple baselines using chronological evaluation that reflects how a retailer would use predictions.
-- **Guide ordering.** Translate demand forecasts into suggested inventory quantities and evaluate the trade-off between waste and lost sales.
+---
 
-## Development status
+## Table of contents
 
-Phases 1–7 cover the reproducible analysis environment, verified data acquisition, training-only exploration and preprocessing, as-of features, and leakage-controlled statistical baselines. Phase 8 is **COMPLETE WITH DOCUMENTED RESOURCE LIMITATIONS**. Its verified 50,000-series validation benchmark includes five full-population model/feature combinations and separately labeled training-subsample results. The accepted Group A+ HGB alternative uses deterministic complete-day subsampling within the frozen memory ceiling. The individual model-factory and orchestration coverage limitations are accepted; all aggregate coverage gates passed. [Consolidated Phase 8 report](reports/phase-8-final-report.md)
+- [The problem](#the-problem)
+- [Solution and objectives](#solution-and-objectives)
+- [Key capabilities](#key-capabilities)
+- [Dataset and exploratory findings](#dataset-and-exploratory-findings)
+- [Forecasting and inventory results](#forecasting-and-inventory-results)
+- [System architecture](#system-architecture)
+- [Technology stack](#technology-stack)
+- [Development status](#development-status)
+- [Repository structure](#repository-structure)
+- [Getting started](#getting-started)
+- [Reproducing the experiments](#reproducing-the-experiments)
+- [Quality checks](#quality-checks)
+- [Documentation](#documentation)
+- [Limitations and responsible use](#limitations-and-responsible-use)
+- [Future work](#future-work)
 
-Phase 9 is **COMPLETE**, with causal hourly median reconstruction for 50.4 million selling hours, the full-population A/B/C Ridge comparison, and all required aggregate coverage gates passed. Experiment B was the provisional demand-aware candidate at Phase 9 closure, with 34.1280% WAPE on fully unflagged days versus 34.0437% for the observed-sales reference A. May 30 inference contains 150,000 unlabeled forecasts. Evaluation data remains sealed. [Reconstruction guide](docs/demand-reconstruction.md) · [Measured results](reports/demand-reconstruction-report.md) · [Phase 9 final report](reports/phase-9-final-report.md)
+---
 
-Phase 10 is **COMPLETE**. Full-population CPU LSTM experiments DL-A and DL-B were trained and evaluated across the frozen folds. Ridge A remains the observed-sales champion because DL-A fails the predefined bias tolerance despite its 34.5181% WAPE. DL-B is the new provisional demand-aware candidate, with 32.1576% unflagged proxy WAPE and a 5.7734% relative improvement over reconstructed Ridge B. Both final models were refit on 3.1 million eligible observations and generated 100,000 combined unlabeled forecasts for May 30. [Neural forecasting guide](docs/deep-learning-forecasting.md) · [Measured results](reports/deep-learning-report.md) · [Phase 10 final report](reports/phase-10-final-report.md)
+## The problem
 
-Phase 11 is **COMPLETE**, with chronological May 30–June 5 uncertainty calibration, five matched inventory policies and 100,000 unlabeled June 6 forecast/recommendation records. Under the predefined 3:1 simulated shortage-to-surplus cost scenario, DL-B uncertainty-aware optimization has the lowest fully unflagged proxy cost, 9.7646% below Ridge A point replenishment. This is a simulation-based provisional inventory policy. All required aggregate coverage gates passed. [Phase 11 final report](reports/phase-11-final-report.md) · [Inventory guide](docs/inventory-optimization.md) · [Measured results](reports/inventory-optimization-report.md)
+Perishable retailers face two competing operational risks:
 
-Phase 12 is **COMPLETE**, with 100,000 unlabeled June 6 explanation summaries, 50,000 exact Ridge local explanations and 500 representative detailed DL-B Integrated Gradients explanations. The typed offline interface retrieves detailed attributions on demand, verifies calibration provenance and reconciles feasible inventory recommendations. All 500 cached primary neural attributions passed the predefined completeness tolerance, and all aggregate quality gates passed. [Phase 12 final report](reports/phase-12-final-report.md) · [Explanation guide](docs/explainable-ai.md) · [Measured results](reports/explainability-report.md)
+- **Stockouts:** recorded sales stop reflecting customer demand when products become unavailable.
+- **Overstocking:** excess inventory can expire or spoil, increasing waste and operating costs.
 
-Phase 13 is **COMPLETE**, with the FastAPI backend, managed PostgreSQL schema, authenticated planner API, and verified local publication of 100,000 June 6 forecasts and associated summaries. The local PostgreSQL workflow, Neon TLS, migration and authentication smoke tests, and all required aggregate coverage gates passed. [Phase 13 final report](reports/phase-13-final-report.md) · [Backend API](docs/backend-api.md) · [Database integration](docs/database-integration.md)
+A forecasting model trained only on fulfilled sales may interpret stockout-constrained sales as genuinely low demand. This can reinforce under-ordering. On the other hand, simply increasing replenishment can create avoidable waste.
 
-Phase 14 is **COMPLETE, with documented whole-frontend unit coverage limitations**. The responsive React application serves verified backend data and implements the public, authenticated analytics, forecasting, inventory, explanation and saved-scenario workflow. Real local PostgreSQL browser verification, API/session coverage targets, typecheck, lint and production build passed. [Phase 14 final report](reports/phase-14-final-report.md) · [Frontend architecture](docs/frontend-architecture.md) · [User guide](docs/user-guide.md)
+FreshMind AI investigates how availability signals and stockout-aware demand reconstruction can improve forecasts and support more balanced inventory decisions.
 
-Phase 15 integrates an evidence-grounded Copilot, versioned knowledge retrieval, read-only analytical tools and MLOps verification. Local dense retrieval and the Neon pgvector capability have been verified. External generation requires a configured free provider, and container execution requires an available Docker Engine. [Copilot architecture](docs/rag-architecture.md) · [Copilot guide](docs/copilot-guide.md) · [MLOps](docs/mlops.md)
+## Solution and objectives
 
-## Phase 4 exploration
+FreshMind AI develops a reproducible workflow that connects historical retail data to demand forecasts and inventory recommendations.
 
-Across 2.1 million store–product days from March 28 through May 8, 2024, stockout flags covered 11.48% of early selling hours and 33.64% of late selling hours. Positive sales appeared in 206,403 flagged hours. The timing of depletion within each hour remains unknown. [Executed notebook](notebooks/01_exploratory_data_analysis.ipynb) · [Analytical report](reports/exploratory-data-analysis.md) · [Business findings](reports/business-insights.md)
+1. **Understand availability and sales.** Explore store–product sales patterns and identify periods affected by stockouts.
+2. **Estimate demand hidden by stockouts.** Reconstruct hourly demand signals using causal, availability-aware methods.
+3. **Forecast future demand.** Compare statistical and machine-learning approaches using chronological validation.
+4. **Quantify uncertainty.** Calibrate forecast uncertainty using time-ordered data.
+5. **Support replenishment decisions.** Compare inventory policies under an explicitly defined shortage-to-surplus cost scenario.
+6. **Explain model outputs.** Provide global summaries and local feature-attribution explanations.
+7. **Deliver planning workflows.** Publish forecasts and explanations through an authenticated API and a React application, with an evidence-grounded Copilot for analytical assistance.
 
-![Flagged selling hours by weekday](reports/figures/eda/10_hourly_stockouts.png)
+---
 
-```powershell
-.\.venv\Scripts\python.exe scripts/run_eda.py --scope sample --no-figures
-.\.venv\Scripts\python.exe scripts/run_eda.py --scope development --cutoff 2024-05-08 --batch-size 10000 --figures
-.\.venv\Scripts\python.exe -m pytest -m real_data tests/integration/test_eda_pipeline.py
+## Key capabilities
+
+### 1. Stockout-aware demand analysis
+
+- Examines hourly availability and sales signals.
+- Separates observed fulfilled sales from reconstructed demand signals.
+- Uses causal reconstruction so future observations are not used to build earlier predictors.
+- Keeps data-quality warnings and eligibility metadata alongside derived features.
+
+### 2. Chronological demand forecasting
+
+- Establishes statistical baselines before evaluating more complex models.
+- Compares registered feature groups under frozen chronological validation folds.
+- Includes Ridge Regression, histogram-based gradient boosting alternatives, and CPU LSTM experiments.
+- Tracks forecast coverage and bias alongside WAPE.
+- Keeps validation, calibration, and evaluation data boundaries explicit.
+
+### 3. Uncertainty-aware inventory optimization
+
+- Calibrates forecast uncertainty using chronological data.
+- Compares multiple replenishment policies under a predefined cost scenario.
+- Produces forecast and recommendation records for downstream planning.
+- Labels simulated cost outcomes as proxy results rather than observed retail savings.
+
+### 4. Explainable forecasting
+
+- Produces explanation summaries for forecast records.
+- Supports exact local Ridge explanations and representative DL-B Integrated Gradients explanations.
+- Checks attribution completeness against a predefined tolerance.
+- Retrieves detailed explanations on demand through a typed offline interface.
+
+### 5. Full-stack planning application
+
+- FastAPI backend with authenticated planner endpoints.
+- Managed PostgreSQL schema and migration workflow.
+- React application for analytics, forecasts, inventory recommendations, explanations, and saved scenarios.
+- Responsive public and authenticated application workflows.
+
+### 6. Evidence-grounded AI Copilot
+
+- Integrates versioned knowledge retrieval.
+- Provides read-only analytical tools.
+- Grounds responses in project knowledge and analytical context.
+- Supports local dense retrieval; external text generation requires a configured provider.
+- Copilot capabilities and external-provider availability depend on runtime configuration.
+
+---
+
+## Dataset and exploratory findings
+
+The project uses the [FreshRetailNet-50K dataset](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K).
+
+The measured training panel contains:
+
+| Dataset characteristic | Reported value |
+|---|---:|
+| Store–product series | 50,000 |
+| Training-panel rows | 4,500,000 |
+| Exploratory store–product days | 2.1 million |
+| Exploratory period | March 28–May 8, 2024 |
+
+### Stockout exposure
+
+During the exploratory period, stockout flags covered:
+
+- **11.48%** of early selling hours (06:00–14:00).
+- **33.64%** of late selling hours (14:00–22:00).
+
+Positive sales were also observed in 206,403 flagged hours. The exact timing of depletion within each hour is unknown, so these observations require careful interpretation.
+
+These findings motivate the project's stockout-aware demand reconstruction work. They do not, by themselves, establish the amount of unmet demand.
+
+Further detail: [Exploratory data analysis](reports/exploratory-data-analysis.md) · [Business insights](reports/business-insights.md) · [Data quality report](reports/data-quality-report.md).
+
+---
+
+## Forecasting and inventory results
+
+The following figures are reproduced from the project's phase reports. They describe specific validation or proxy experiments and should not be interpreted as guaranteed real-world performance.
+
+| Experiment | Reported result | Interpretation |
+|---|---:|---|
+| Phase 8 Ridge Regression champion | 35.4420% validation WAPE | Group A, alpha 10.0; 3.90% relative improvement over the MA7 baseline and 100% forecast coverage. |
+| Phase 10 DL-B | 32.1576% unflagged proxy WAPE | Provisional demand-aware candidate; 5.7734% relative improvement over reconstructed Ridge B. |
+| Phase 11 DL-B uncertainty-aware policy | 9.7646% lower fully unflagged proxy cost | Compared with Ridge A point replenishment under the predefined 3:1 simulated shortage-to-surplus cost scenario. |
+
+### How to interpret these results
+
+- Ridge A remained the observed-sales champion at Phase 10 because DL-A did not meet the predefined bias tolerance, despite its reported 34.5181% WAPE.
+- DL-B became the provisional demand-aware candidate based on the reported unflagged proxy WAPE.
+- The inventory result is based on a simulation and a specified cost ratio. It is not a measured reduction in a retailer's actual waste or lost-sales costs.
+- Evaluation data remains sealed according to the documented experiment boundaries. The figures above are phase-specific results, not final held-out evaluation claims.
+
+Detailed methodology and reproduction steps are available in the [Phase 8 report](reports/phase-8-final-report.md), [Phase 10 report](reports/phase-10-final-report.md), and [Phase 11 report](reports/phase-11-final-report.md).
+
+---
+
+## System architecture
+
+FreshMind AI is organized around an offline data and ML workflow, a backend service, persistent storage, and a web application.
+
+```text
+                 Retail dataset and source observations
+                                |
+                                v
+                 Data validation and preprocessing
+                                |
+                                v
+              Stockout-aware features and reconstruction
+                                |
+                                v
+            Statistical and machine-learning experiments
+                                |
+                                v
+            Forecasting and uncertainty calibration
+                                |
+                                v
+                 Inventory policy optimization
+                                |
+                                v
+                 Explanations and forecast records
+                                |
+                                v
+             FastAPI backend <----> PostgreSQL
+                                |
+                                v
+                    React planning application
+                                |
+                                v
+                Evidence-grounded AI Copilot
 ```
 
-The measured training panel contains 4,500,000 rows across 50,000 store–product series. Evaluation is reserved for future chronological testing. [FreshRetailNet-50K on Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K) · [Full data quality report](reports/data-quality-report.md)
+### Main components
 
-## Phase 5 preprocessing
+| Component | Responsibility |
+|---|---|
+| Data and preprocessing pipeline | Acquisition, validation, exploratory analysis, preprocessing, and feature generation |
+| Forecasting pipeline | Statistical baselines, supervised models, neural forecasting, and chronological validation |
+| Inventory optimization | Uncertainty calibration and replenishment-policy comparison |
+| Explainability | Explanation summaries and local feature attributions |
+| FastAPI backend | Authenticated planner APIs and application services |
+| PostgreSQL | Persistent application and planning data |
+| React frontend | Analytics, forecasts, inventory, explanations, and saved-scenario workflows |
+| Copilot and retrieval | Versioned knowledge retrieval and read-only analytical assistance |
 
-Preprocessing preserves observed normalized sales, records stable quality warnings, quarantines structurally invalid observations, and writes compact daily plus 16-hour selling-window Parquet outputs. The default cutoff remains 2024-05-08; no validation, calibration, or evaluation outcomes are opened. [Preprocessing policy and schema](docs/preprocessing.md) · [Measured run report](reports/preprocessing-report.md)
+For detailed design decisions, see [System architecture](docs/system-architecture.md), [ML architecture](docs/ml-architecture.md), and [Backend API](docs/backend-api.md).
 
-```powershell
-.\.venv\Scripts\python.exe scripts\preprocess_data.py --scope sample --cutoff 2024-05-08 --batch-size 10000
-.\.venv\Scripts\python.exe scripts\preprocess_data.py --scope development --cutoff 2024-05-08 --batch-size 10000
-```
-
-## Phase 7 statistical baselines
-
-Four frozen raw-sales baselines are replayed one day at a time on May 9–29, 2024. The sample benchmark verifies 100 series, 2,100 targets, 8,400 predictions; full development verifies 50,000 series, 1,050,000 targets, and 4,200,000 predictions. Both artifacts are checksummed and independently reconciled. The development run proceeded only after the measured memory and disk gate passed. No evaluation file or later outcomes are used. [Frozen design and reproduction](docs/statistical-baselines.md) · [Measured evaluation report](reports/baseline-evaluation-report.md) · [Executed notebook](notebooks/04_statistical_forecasting_baselines.ipynb)
-
-```powershell
-.\.venv\Scripts\python.exe scripts\run_baselines.py --scope sample --batch-size 8192
-.\.venv\Scripts\python.exe scripts\run_baselines.py --scope development --batch-size 8192
-.\.venv\Scripts\python.exe scripts\report_baselines.py data\processed\baselines-v1\sample-dd7815cc2cfa-42af28941b1b-a53d9c61bde0-7afaee18f3a7-a82aa51aefb4 --development data\processed\baselines-v1\development-dd7815cc2cfa-42af28941b1b-6706832db892-18de3f9f9c39-fc58cc5ccf2c
-.\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute notebooks\04_statistical_forecasting_baselines.ipynb --inplace --ExecutePreprocessor.timeout=300
-```
-
-## Phase 8 supervised forecasting
-
-The selected champion is full-population Ridge Regression, Group A, alpha 10.0, with 35.4420% validation WAPE, 3.90% relative improvement over MA7, and 100% forecast coverage. The final local champion bundle is `data/processed/ml-full-population/development-causal-replay-v1-cf5bd6e68f94/fold-0-A-ridge/model.joblib`. Its verified metadata and fitted estimator establish 3,100,000 eligible observations from March 29 through May 29, 2024. Final inference covers all eight model/feature combinations and 400,000 unlabeled May 30 forecasts. The final bundle is under `fold-0-A-ridge`; the three numbered fold bundles are validation checkpoints.
-
-The sample experiment compares the exact Phase 6 Group A and Group A+ predictor sets (configuration IDs A and B) across three chronological folds, with sample-only inner-window tuning. It forecasts observed fulfilled sales and produces unlabeled May 30 inference. The optimized sample artifact reproduced all validation predictions and selected hyperparameters. Production fitting uses supervised workers and model-specific memory projections, with separately identified deterministic training-day subsampling when needed. [Frozen policy and boundaries](docs/supervised-forecasting.md) · [Measured report](reports/supervised-forecasting-report.md) · [Executed notebook](notebooks/05_machine_learning_forecasting.ipynb)
-
-```powershell
-.\.venv\Scripts\python.exe scripts\train_ml_models.py --scope sample
-.\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute notebooks\05_machine_learning_forecasting.ipynb --inplace --ExecutePreprocessor.timeout=300
-```
-
-## Reproduce Phase 3
-
-From the project root, use the existing environment after installing the locked dependencies as described below.
-
-```powershell
-.\.venv\Scripts\python.exe scripts/download_data.py
-.\.venv\Scripts\python.exe scripts/validate_data.py --batch-size 10000 --repeat-sample
-.\.venv\Scripts\python.exe -m pytest -m real_data tests\integration\test_eda_pipeline.py tests\integration\test_preprocessing_real_data.py
-```
-
-The normal pytest command runs offline tests. Do not run every real-data integration test while later outcomes are reserved: the dataset split test opens `eval.parquet`, and the complete-sample membership test reads beyond the Phase 7 cutoff. Raw files, the compressed sample, and local JSON manifests stay under ignored data directories. [Acquisition guide](docs/dataset-acquisition.md)
-
-## Documentation index
-
-| Design document | Question it answers |
-| --- | --- |
-| [Problem statement](docs/problem-statement.md) | What can sales tell us when an item sells out? |
-| [Product requirements](docs/product-requirements.md) | Who makes the decision, and how will each feature be accepted? |
-| [System architecture](docs/system-architecture.md) | How do offline jobs, the API, storage and the dashboard communicate? |
-| [Machine learning architecture](docs/ml-architecture.md) | How does an hourly stock signal inform tomorrow’s forecast and order quantity? |
-| [Data dictionary](docs/data-dictionary.md) | Which fields exist, what do their values mean, and when are they available? |
-| [Evaluation strategy](docs/evaluation-strategy.md) | How will the project test whether reconstruction helps? |
-| [Statistical baselines](docs/statistical-baselines.md) | How are the raw-sales benchmarks replayed and compared without leakage? |
-| [Supervised forecasting](docs/supervised-forecasting.md) | How does Phase 8 compare registered feature groups under chronological validation? |
-| [Database design](docs/database-design.md) | Which records must be queryable, versioned and transactionally consistent? |
-| [Development roadmap](docs/development-roadmap.md) | What evidence completes each phase? |
-| [Architecture decisions](docs/architecture-decisions.md) | Which alternatives were considered, and what trade-offs follow? |
+---
 
 ## Technology stack
 
-| Stage | Tools |
-| --- | --- |
-| Phase 1 analysis environment | Python, NumPy, pandas, Matplotlib, seaborn, scikit-learn, JupyterLab, IPython kernel |
-| Phase 1 quality and packaging | setuptools, pip, pytest, pytest-cov, Ruff, Git |
-| Planned modeling | XGBoost, LightGBM, SHAP, and PyTorch if experiments justify it |
-| Planned delivery and operations | FastAPI, PostgreSQL, React, TypeScript, Tailwind CSS, MLflow, Docker, GitHub Actions |
+| Area | Technologies |
+|---|---|
+| Language and data analysis | Python, NumPy, pandas |
+| Machine learning | scikit-learn, Ridge Regression, histogram-based gradient boosting, TensorFlow/PyTorch-based experiments as documented in phase reports |
+| Deep learning | CPU LSTM experiments |
+| Data science and visualization | JupyterLab, Matplotlib, seaborn |
+| Backend | FastAPI |
+| Database and migrations | PostgreSQL, SQLAlchemy, Alembic |
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| AI assistance | Retrieval-augmented generation, dense retrieval, configured external generation provider |
+| Testing and code quality | pytest, pytest-cov, Ruff |
+| Development and delivery | Git, GitHub Actions configuration, Docker-dependent workflows where available |
+| Deployment configuration | Vercel and Render-related project configuration |
 
-## Directory structure
+The exact installed versions are defined by the project dependency and lock files. Optional integrations may require additional local or hosted services.
+
+---
+
+## Development status
+
+The project is organized into documented development phases. The status below summarizes the current README's phase records.
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1–7 | Reproducible environment, data acquisition, exploration, preprocessing, as-of features, and statistical baselines | Complete |
+| 8 | Supervised forecasting and full-population validation benchmark | Complete with documented resource and coverage limitations |
+| 9 | Causal hourly demand reconstruction and Ridge comparisons | Complete |
+| 10 | Full-population CPU LSTM experiments | Complete |
+| 11 | Uncertainty calibration and inventory policy comparison | Complete |
+| 12 | Forecast explanations and attribution validation | Complete |
+| 13 | FastAPI backend, PostgreSQL schema, authenticated planner API, and local publication | Complete |
+| 14 | React planning application and local PostgreSQL browser verification | Complete with documented whole-frontend unit coverage limitations |
+| 15 | Evidence-grounded Copilot, versioned retrieval, read-only analytical tools, and MLOps verification | Integrated; external generation and container workflows depend on configuration and available services |
+
+See the [development roadmap](docs/development-roadmap.md) and the consolidated phase reports for scope, evidence, and accepted limitations.
+
+---
+
+## Repository structure
 
 ```text
 freshmind-ai/
-├── .github/workflows/     Future automation
-├── backend/               Future API
-├── frontend/              Future retail interface
-├── configs/               Project configuration files
+├── .github/
+│   └── workflows/          # CI and automation configuration
+├── backend/                # FastAPI application and backend tests
+├── frontend/               # React application
+├── configs/                # Project configuration
 ├── data/
-│   ├── raw/               Original source data
-│   ├── interim/           Intermediate transformations
-│   ├── processed/         Analysis-ready data
-│   └── external/          Supporting data
-├── docs/                  Project documentation
-├── notebooks/             Exploratory analysis
-├── reports/figures/       Generated charts
+│   ├── raw/                # Original source data (local/ignored)
+│   ├── interim/            # Intermediate transformations
+│   ├── processed/          # Analysis-ready data and experiment outputs
+│   └── external/           # Supporting data
+├── docs/                   # Architecture, methodology, and user guides
+├── notebooks/              # Executed analysis and experiment notebooks
+├── reports/
+│   └── figures/            # Generated charts
 ├── artifacts/
-│   ├── models/            Trained model files
-│   └── experiments/       Experiment outputs
-├── scripts/               Project utilities
-├── src/freshmind/
-│   ├── __init__.py
-│   ├── data/
-│   ├── features/
-│   ├── models/
-│   ├── forecasting/
-│   ├── optimization/
-│   ├── evaluation/
-│   └── utils/
+│   ├── models/             # Model artifacts
+│   └── experiments/        # Experiment outputs
+├── scripts/                # Data, training, and reporting utilities
+├── src/
+│   └── freshmind/          # Python package
+│       ├── data/
+│       ├── features/
+│       ├── models/
+│       ├── forecasting/
+│       ├── optimization/
+│       ├── evaluation/
+│       └── utils/
 ├── tests/
-│   ├── unit/test_environment.py
+│   ├── unit/
 │   └── integration/
-├── .editorconfig
 ├── .env.example
-├── .gitignore
 ├── pyproject.toml
 ├── requirements-dev.lock
 └── README.md
 ```
 
-Each Python package directory contains an `__init__.py` marker. Other empty leaf directories contain a `.gitkeep` so Git can preserve the layout.
+Generated datasets, local credentials, and machine-specific artifacts should remain outside version control as configured by `.gitignore`.
 
-## Local setup on Windows
+---
 
-Run PowerShell from the project root. The development lock targets Windows x64 and Python 3.11. Use an installed Python 3.11 executable to create the virtual environment. For the standard per-user installation the command is:
+## Getting started
+
+### Prerequisites
+
+- Windows x64 (the documented development lock targets this environment).
+- Python 3.11.
+- Node.js and npm for frontend development.
+- PostgreSQL for database-backed application workflows.
+- Git.
+- Optional services and credentials for configured external AI generation or container workflows.
+
+### 1. Clone the repository
+
+```powershell
+git clone https://github.com/ganeshkumarbuilds/freshmind-ai.git
+cd freshmind-ai
+```
+
+### 2. Create the Python environment
+
+The documented development lock targets Windows x64 and Python 3.11.
 
 ```powershell
 $python311 = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python311\python.exe'
@@ -165,42 +317,161 @@ $python311 = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python311\python.exe'
 .\.venv\Scripts\python.exe -m pip install --no-build-isolation --no-deps -e ".[dev]"
 ```
 
-If Python lives elsewhere, set `$python311` to its executable path. Editable installation makes imports resolve to `src/freshmind`, so source edits take effect immediately. The lock pins the resolved development environment, including transitive dependencies and the build backend.
+If Python 3.11 is installed in a different location, update `$python311` to point to that executable.
 
-Activate the environment in a PowerShell session that permits activation scripts:
+### 3. Configure environment variables and services
+
+Review `.env.example` and the relevant setup guides before configuring the backend. Database-backed workflows require a PostgreSQL connection and the project's migration setup. Do not commit `.env` files, credentials, or private database URLs.
+
+- [Database integration](docs/database-integration.md)
+- [Backend API](docs/backend-api.md)
+- [Copilot guide](docs/copilot-guide.md)
+
+### 4. Install frontend dependencies
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
-python --version
-deactivate
+cd frontend
+npm install
 ```
 
-The setup and checks use the environment's interpreter directly and also work when activation scripts are restricted. In VS Code, select `.venv\Scripts\python.exe` as the Python interpreter and notebook kernel.
+Use the scripts defined in `frontend/package.json` to run the development server and build the frontend. Return to the repository root when running Python project commands.
 
-## Run the project checks
+> **Note:** The repository contains multiple workflows (offline experiments, API, database, frontend, and Copilot). Follow the relevant guide for the component you want to run; installing the Python development environment alone does not start the complete application.
+
+---
+
+## Reproducing the experiments
+
+The project provides scripts and notebooks for reproducible data and modeling workflows. The commands below are documented examples from the repository and should be run from the project root using the project virtual environment.
+
+### Exploratory data analysis
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_eda.py --scope sample --no-figures
+.\.venv\Scripts\python.exe scripts\run_eda.py --scope development --cutoff 2024-05-08 --batch-size 10000 --figures
+.\.venv\Scripts\python.exe -m pytest -m real_data tests\integration\test_eda_pipeline.py
+```
+
+### Data acquisition and validation
+
+```powershell
+.\.venv\Scripts\python.exe scripts\download_data.py
+.\.venv\Scripts\python.exe scripts\validate_data.py --batch-size 10000 --repeat-sample
+.\.venv\Scripts\python.exe -m pytest -m real_data tests\integration\test_eda_pipeline.py tests\integration\test_preprocessing_real_data.py
+```
+
+### Preprocessing
+
+```powershell
+.\.venv\Scripts\python.exe scripts\preprocess_data.py --scope sample --cutoff 2024-05-08 --batch-size 10000
+.\.venv\Scripts\python.exe scripts\preprocess_data.py --scope development --cutoff 2024-05-08 --batch-size 10000
+```
+
+### Statistical baselines
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_baselines.py --scope sample --batch-size 8192
+.\.venv\Scripts\python.exe scripts\run_baselines.py --scope development --batch-size 8192
+```
+
+### Supervised forecasting
+
+```powershell
+.\.venv\Scripts\python.exe scripts\train_ml_models.py --scope sample
+```
+
+The notebooks and phase reports provide the complete experiment context, including frozen boundaries, artifact identifiers, and measured results.
+
+> **Data-boundary warning:** The normal pytest command runs offline tests. Do not run every real-data integration test without first reviewing the documented data-split restrictions. Some tests intentionally access evaluation or post-cutoff data, which remains reserved by the experiment protocol.
+
+---
+
+## Quality checks
+
+Run the following checks from the repository root:
 
 ```powershell
 .\.venv\Scripts\python.exe --version
-.\.venv\Scripts\python.exe -c "import sys; print(sys.executable); assert sys.prefix != sys.base_prefix"
 .\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m pip show freshmind-ai
 .\.venv\Scripts\python.exe -m pytest
 .\.venv\Scripts\python.exe -m pytest --cov --cov-report=term-missing
 .\.venv\Scripts\python.exe -m ruff check .
 .\.venv\Scripts\python.exe -m ruff format --check .
+git diff --check
 git status --short --branch
-git check-ignore -v -- .venv/pyvenv.cfg data/raw/sample.csv artifacts/models/sample.bin
-git ls-files --cached --others --exclude-standard -- .env.example data/raw/.gitkeep
 ```
 
-The smoke tests check package discovery, installed metadata, library imports, and known results from small NumPy and pandas calculations. The coverage configuration measures branches and statements in the package once implementation begins.
+The project's phase reports document additional API, database, browser, frontend, and integration checks. Review those reports for the exact scope of each verification and any accepted coverage limitations.
 
-## Configuration guide
+---
 
-| File | Purpose |
-| --- | --- |
-| `pyproject.toml` | Tells setuptools where to find the package and pip which libraries it needs. The `dev` extra adds notebook and quality tools. Ruff, pytest discovery, and coverage settings live here too. |
-| `requirements-dev.lock` | Records exact package versions for repeating the tested Windows environment. |
-| `.editorconfig` | Keeps indentation, encoding, and line endings consistent across editors. |
-| `.gitignore` | Keeps machine-local files, secrets, datasets, and generated outputs out of source control while preserving the folder markers. |
-| `.env.example` | Reserves a documented place for local settings. Phase 1 runs without credentials or a local environment file. |
+## Documentation
+
+The repository includes detailed documentation for methodology, architecture, reproducibility, and application workflows.
+
+| Document | Description |
+|---|---|
+| [Problem statement](docs/problem-statement.md) | Business problem and stockout-related demand limitations |
+| [Product requirements](docs/product-requirements.md) | User workflows and feature acceptance criteria |
+| [System architecture](docs/system-architecture.md) | Data jobs, API, storage, and dashboard architecture |
+| [ML architecture](docs/ml-architecture.md) | Forecasting and inventory workflow |
+| [Data dictionary](docs/data-dictionary.md) | Dataset fields, meanings, and availability |
+| [Evaluation strategy](docs/evaluation-strategy.md) | Evaluation design and data boundaries |
+| [Demand reconstruction](docs/demand-reconstruction.md) | Causal hourly demand reconstruction |
+| [Supervised forecasting](docs/supervised-forecasting.md) | Feature groups and chronological model validation |
+| [Deep-learning forecasting](docs/deep-learning-forecasting.md) | LSTM experiment design |
+| [Inventory optimization](docs/inventory-optimization.md) | Uncertainty calibration and replenishment policies |
+| [Explainable AI](docs/explainable-ai.md) | Explanation summaries and feature attributions |
+| [Backend API](docs/backend-api.md) | Backend endpoints and planner API |
+| [Database integration](docs/database-integration.md) | PostgreSQL setup and integration |
+| [Frontend architecture](docs/frontend-architecture.md) | React application structure |
+| [User guide](docs/user-guide.md) | Application workflows |
+| [Copilot architecture](docs/rag-architecture.md) | Retrieval and Copilot design |
+| [Copilot guide](docs/copilot-guide.md) | Copilot configuration and usage |
+| [MLOps](docs/mlops.md) | Model and operational verification |
+| [Development roadmap](docs/development-roadmap.md) | Phase progression and completion evidence |
+| [Architecture decisions](docs/architecture-decisions.md) | Alternatives and engineering trade-offs |
+
+---
+
+## Limitations and responsible use
+
+FreshMind AI is a research and engineering project. Its results should be interpreted within the documented datasets, experiment boundaries, and simulation assumptions.
+
+- Reconstructed demand is an estimate; the exact time of stock depletion within an hour is not known.
+- Forecast metrics depend on the validation design, target definition, and eligible observations.
+- Proxy WAPE on unflagged days is not equivalent to final performance on an untouched real-world deployment.
+- Inventory cost comparisons depend on the simulated shortage-to-surplus cost ratio and policy assumptions.
+- External evaluation outcomes remain sealed under the documented experiment protocol.
+- Resource constraints affected some model and coverage workflows; consult the relevant phase reports for accepted limitations.
+- Copilot external generation depends on a configured provider. Container-based workflows require an available Docker Engine.
+- Local verification does not by itself establish production readiness, operational reliability, or business impact.
+
+The system is intended to support analysis and planning, not to replace retailer judgment or operational validation.
+
+---
+
+## Future work
+
+Potential next steps include:
+
+- Complete broader production-like hosting and operational verification.
+- Expand model and frontend test coverage where documented limitations remain.
+- Validate forecasts and inventory policies against additional held-out periods and representative retail operations.
+- Evaluate demand reconstruction under additional stockout patterns and store conditions.
+- Improve monitoring, structured logging, and operational observability.
+- Extend Copilot provider configuration and verify deployed retrieval and generation workflows.
+- Gather feedback from retail planners to refine recommendation workflows.
+
+---
+
+## Author
+
+**Ganesh Kumar**
+
+- GitHub: [@ganeshkumarbuilds](https://github.com/ganeshkumarbuilds)
+- Repository: [FreshMind AI](https://github.com/ganeshkumarbuilds/freshmind-ai)
+
+---
+
+*FreshMind AI explores how stockout-aware demand estimation, forecasting, explainability, and inventory optimization can work together in a practical retail planning platform.*
